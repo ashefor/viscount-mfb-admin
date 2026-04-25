@@ -1,0 +1,109 @@
+<div class="mb-8">
+    <div class="auth-form-card-eyebrow">
+        <span class="auth-form-card-label">Reset Password</span>
+        <span class="step-tag">Step 2 of 2</span>
+        <h1 class="auth-form-card-title">Set a <em>new password</em></h1>
+        <p class="auth-form-card-subtitle">
+            Enter the 6-digit token we sent you and choose a new password for your account.
+        </p>
+    </div>
+
+    <div class="sent-banner" role="status" aria-live="polite">
+        <div class="sent-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+            </svg>
+        </div>
+        <div class="sent-text">
+            <strong>Token sent successfully</strong>
+            A reset token has been sent to <span class="sent-email">{{ email() }}</span>.
+            Check your inbox (and spam folder).
+        </div>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+        <!-- Token input -->
+        <div class="token-field">
+            <vmb-otp-input label="Reset Token" ariaLabel="Reset token — enter 6 digits" labelSuffix="6 digits"
+                formControlName="token" [cellStyle]="tokenCellStyle" />
+            <div class="token-meta">
+                <span>Didn't receive it?</span>
+                <span>
+                    <button type="button" class="resend" [disabled]="resendCooldown() > 0" (click)="onResend()"
+                        aria-label="Resend reset token">Resend token</button>
+                    <span class="timer" aria-live="polite" aria-atomic="true">{{ resendDisplay() }}</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- New password -->
+        <div class="pw-field">
+            <app-input label="New Password" type="password" placeholder="Choose a strong password"
+                formControlName="password" [showPasswordStrength]="true" />
+            <div class="requirements" role="list" aria-label="Password requirements">
+                <div class="req-item" role="listitem" [class.met]="hasLength()">
+                    <span class="req-check" aria-hidden="true">
+                        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                    </span>
+                    At least 8 characters
+                </div>
+                <div class="req-item" role="listitem" [class.met]="hasUpper()">
+                    <span class="req-check" aria-hidden="true">
+                        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                    </span>
+                    Uppercase letter
+                </div>
+                <div class="req-item" role="listitem" [class.met]="hasNumber()">
+                    <span class="req-check" aria-hidden="true">
+                        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                    </span>
+                    Number (0–9)
+                </div>
+                <div class="req-item" role="listitem" [class.met]="hasSpecial()">
+                    <span class="req-check" aria-hidden="true">
+                        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                    </span>
+                    Special character
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirm password -->
+        <div class="confirm-field">
+            <app-input label="Confirm New Password" type="password" placeholder="Re-enter your new password"
+                formControlName="confirmPassword" />
+            @if (passwordsMatch()) {
+            <div class="match-msg match-ok" role="status" aria-live="polite">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                </svg>
+                Passwords match
+            </div>
+            }
+            @if (passwordsMismatch()) {
+            <div class="match-msg match-err" role="alert">Passwords do not match</div>
+            }
+        </div>
+
+        <app-button type="submit" label="Reset Password" [loading]="loading()"
+            [disabled]="(tokenValue() ?? '').length !== 6 || !passwordsMatch()" />
+
+        <app-button fill="outline" theme="primary" label="Use a different email" [showIcon]="false"
+            (clicked)="onUseOtherEmail()" />
+
+    </form>

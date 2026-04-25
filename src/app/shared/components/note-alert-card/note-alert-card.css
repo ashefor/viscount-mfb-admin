@@ -1,0 +1,48 @@
+.help-banner {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(27, 42, 91, 0.04);
+  border: 1px solid rgba(27, 42, 91, 0.1);
+  border-radius: 8px;
+}
+
+.help-banner.banner-primary {
+  border-left: 3px solid var(--navy);;
+}
+
+.help-banner.banner-secondary {
+  border-left: 3px solid var(--red);
+}
+
+.help-banner .help-banner-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  max-width: 20px;
+}
+
+.help-banner.help-banner.banner-primary .help-banner-icon {
+  color: var(--navy);
+}
+
+.help-banner.help-banner.banner-secondary .help-banner-icon {
+  color: var(--red);
+}
+
+.help-banner-text {
+  font-family: var(--body);
+  font-size: 12.5px;
+  color: var(--ink-dim);
+  line-height: 1.55;
+}
+
+.help-banner-text strong {
+  color: var(--ink);
+  font-weight: 600;
+  font-family: var(--ui);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 3px;
+}

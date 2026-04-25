@@ -1,0 +1,18 @@
+<div class="field-label">
+  <span>{{label()}}</span>
+  @if (isString(labelSuffix())) {
+  <span class="field-hint" [innerHTML]="labelSuffix()"></span>
+  } @else {
+  <ng-container [ngTemplateOutlet]="labelSuffixTemplate()"></ng-container>
+  }
+</div>
+<div class="code-wrap" [class.has-error]="hasError()" role="group" [attr.aria-label]="ariaLabel()">
+  @for (cell of cells(); track trackByIndex($index)) {
+  <input #cell type="text" class="code-cell" [style]="cellStyle()" [class.filled]="cells()[$index]"
+    [class.error]="hasError()" maxlength="1" inputmode="numeric"
+    [attr.autocomplete]="$index === 0 ? 'one-time-code' : null"
+    [attr.aria-label]="'Digit ' + ($index + 1) + ' of ' + length()" [value]="cells()[$index]"
+    (input)="onCellInput($event, $index)" (keydown)="onCellKeydown($event, $index)"
+    (paste)="onCellPaste($event, $index)" (blur)="onBlur()" />
+  }
+</div>

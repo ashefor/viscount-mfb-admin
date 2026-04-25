@@ -1,0 +1,17 @@
+:host {
+  display: inline-block;
+  color: inherit;
+}
+
+span {
+    display: inline-block;
+    width: auto;
+    height: auto;
+}
+
+span::ng-deep svg {
+  display: block;
+  height: 100%;
+  width: 100%;
+  color: inherit;
+}

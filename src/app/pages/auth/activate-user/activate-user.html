@@ -1,0 +1,103 @@
+<div class="activate-user-page">
+  <div class="brand-panel">
+
+    <div class="w-32" aria-hidden="true">
+        <img src="images/logo.png" alt="Viscount Logo">
+      </div>
+
+    <div class="brand-center">
+      <vmb-auth-pill-info text="Account Activation"/>
+      <h1 class="brand-title">Welcome to <em>Viscount</em>. Let's get you set up.</h1>
+      <p class="brand-sub-text">
+        A few quick steps to activate your internet banking account — including
+        bank-grade security with two-factor authentication.
+      </p>
+
+      <div class="brand-steps" aria-label="Activation steps">
+        @for (step of steps; track step.num) {
+          <div
+            class="brand-step"
+            [class.active]="stepState(step.num) === 'active'"
+            [class.complete]="stepState(step.num) === 'complete'"
+            [attr.aria-current]="stepState(step.num) === 'active' ? 'step' : null"
+          >
+            <div class="brand-step-num">
+              @if (stepState(step.num) === 'complete') {
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              } @else {
+                {{ step.num }}
+              }
+            </div>
+            <div class="brand-step-body">
+              <div class="brand-step-title">{{ step.title }}</div>
+              <div class="brand-step-desc">{{ step.desc }}</div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="brand-footer">
+      <div class="footer-stat">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        256-bit encryption
+      </div>
+      <div class="footer-stat">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2L4 7v5c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V7z"/>
+        </svg>
+        CBN MFB 051126
+      </div>
+    </div>
+  </div>
+
+  <div class="form-panel">
+    <div class="form-inner">
+
+      <!-- Mobile stepper -->
+      <div class="mobile-stepper" aria-hidden="true">
+        @for (step of steps; track step.num) {
+          <div
+            class="mobile-step-dot"
+            [class.active]="stepState(step.num) === 'active'"
+            [class.complete]="stepState(step.num) === 'complete'"
+          ></div>
+        }
+      </div>
+
+      <!-- Step panels -->
+      @switch (currentStep()) {
+        @case (1) {
+          <div class="step-panel" @fadeSlide>
+            <app-step1-identity (next)="goToStep(2)" />
+          </div>
+        }
+        @case (2) {
+          <div class="step-panel" @fadeSlide>
+            <app-step2-authenticator (next)="goToStep(3)" (back)="goToStep(1)" />
+          </div>
+        }
+        @case (3) {
+          <div class="step-panel" @fadeSlide>
+            <app-step3-verify
+              (next)="goToStep(4)"
+              (back)="goToStep(2)"
+              (restart)="goToStep(2)"
+            />
+          </div>
+        }
+        @case (4) {
+          <div class="step-panel" @fadeSlide>
+            <app-step4-success />
+          </div>
+        }
+      }
+
+    </div>
+  </div>
+</div>
+

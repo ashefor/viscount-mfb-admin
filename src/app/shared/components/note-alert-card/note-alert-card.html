@@ -1,0 +1,16 @@
+<div class="help-banner"
+[class.banner-primary]="theme() === 'primary'"
+[class.banner-secondary]="theme() === 'secondary'"
+role="note">
+    <vmb-svg-icon [name]="iconName()" class="help-banner-icon" />
+    <div class="help-banner-text">
+        @if (title()) {
+            <strong>
+            {{title()}}
+        </strong>
+        }
+        <span>
+            <ng-content></ng-content>
+        </span>
+    </div>
+</div>
