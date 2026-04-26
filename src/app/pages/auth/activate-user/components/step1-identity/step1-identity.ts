@@ -1,99 +1,107 @@
 import {
   ChangeDetectionStrategy,
-  Component,
-  computed,
+  Component, inject,
   OnDestroy,
   output,
-  signal,
+  signal
 } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AppButtonComponent } from '../../../../../shared/components/app-button/app-button';
-import { AppInputComponent } from '../../../../../shared/components/app-input/app-input';
-import { OtpInputComponent } from '../../../../../shared/components/otp-input/otp-input';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AppButtonComponent } from '@shared/components/app-button/app-button';
+import { AppInputComponent } from '@shared/components/app-input/app-input';
+import { OtpInputComponent } from '@shared/components/otp-input/otp-input';
 import { NoteAlertCard } from "@shared/components/note-alert-card/note-alert-card";
 import { SvgIcon } from '@shared/components/svg-icon/svg-icon';
+import { AuthStore } from '@core/store/auth.store';
+import { firstValueFrom } from 'rxjs';
+import { AuthErrorBanner } from '@pages/auth/components/auth-error-banner/auth-error-banner';
 
-export interface Step1Payload {
-  code: string;
-  password: string;
-}
 
 @Component({
   selector: 'app-step1-identity',
-  imports: [ReactiveFormsModule, AppButtonComponent, AppInputComponent, OtpInputComponent, NoteAlertCard, SvgIcon],
+  imports: [ReactiveFormsModule, AppButtonComponent, AppInputComponent, OtpInputComponent, AuthErrorBanner, NoteAlertCard, SvgIcon],
   templateUrl: './step1-identity.html',
-  styleUrl: './step1-identity.css',
+  styleUrl: './step1-identity.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Step1IdentityComponent implements OnDestroy {
-  next = output<Step1Payload>();
+  next = output<number>();
 
-  protected readonly form: FormGroup;
-  protected readonly activationCode = signal<string>('');
   protected readonly loading = signal<boolean>(false);
-  protected readonly showError = signal<boolean>(false);
-  protected readonly otpError = signal<boolean>(false);
   protected readonly resendCooldown = signal<number>(0);
 
   private resendInterval: ReturnType<typeof setInterval> | null = null;
 
-  protected readonly isStep1Valid = computed(
-    () => this.activationCode().length === 6 && (this.form.get('password')?.value?.length ?? 0) >= 8
-  );
 
-  protected readonly lockIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
-  protected readonly lockHintHtml = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:3px"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Locked`;
+  authStore = inject(AuthStore);
+  private formBuilder = inject(NonNullableFormBuilder);
 
-  constructor(private fb: FormBuilder) {
-    this.form = this.fb.group({
-      userId: [{ value: 'VISC4821063', disabled: true }],
-      password: ['', [Validators.required, Validators.minLength(8)]],
-    });
-  }
+  form = this.formBuilder.group({
+    user_id: ['', [Validators.required]],
+    password: ['', [Validators.required, Validators.minLength(8)]],
+    activation_code: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]],
+  });
 
   ngOnDestroy(): void {
-    if (this.resendInterval) clearInterval(this.resendInterval);
+    if (this.resendInterval) {
+      clearInterval(this.resendInterval);
+    }
   }
 
-  protected onCodeChange(value: string): void {
-    this.activationCode.set(value);
-  }
+  startCooldown(seconds: number) {
+    this.resendCooldown.set(seconds);
 
-  protected onResend(): void {
-    if (this.resendCooldown() > 0) return;
-    this.resendCooldown.set(45);
     this.resendInterval = setInterval(() => {
-      this.resendCooldown.update((v) => {
-        if (v <= 1) {
+      this.resendCooldown.update(count => {
+        if (count <= 1) {
           clearInterval(this.resendInterval!);
           this.resendInterval = null;
           return 0;
         }
-        return v - 1;
+        return count - 1;
       });
     }, 1000);
-    // In production: POST /activation/resend
   }
 
-  protected onSubmit(): void {
-    if (!this.isStep1Valid() || this.loading()) return;
-    this.loading.set(true);
-    this.showError.set(false);
+  async onResend(): Promise<void> {
+    if (this.resendCooldown() > 0) return;
 
-    // Demo: '000000' simulates error
-    setTimeout(() => {
-      if (this.activationCode() === '000000') {
-        this.showError.set(true);
-        this.otpError.set(true);
-        setTimeout(() => this.otpError.set(false), 500);
-        this.loading.set(false);
-        return;
-      }
+    try {
+      await firstValueFrom(
+        this.authStore.resendActivationCode({
+          user_id: this.authStore.pendingUserId() || this.form.get('user_id')?.getRawValue() || '',
+        })
+      );
+
+      // this.toast.success('Activation code sent');
+
+      this.startCooldown(45);
+
+    } catch {
+      // this.toast.error('Failed to resend code');
+    }
+  }
+
+  protected async onSubmit(): Promise<void> {
+    if (this.form.invalid || this.loading()) return;
+
+    this.loading.set(true);
+    try {
+      await firstValueFrom(
+        this.authStore.activateUser(this.form.getRawValue())
+      );
+
+      await firstValueFrom(
+        this.authStore.initiateTwoFactorSetup({
+          user_id: this.authStore.pendingUserId() || this.form.get('user_id')?.getRawValue() || '',
+        })
+      );
+
+      this.next.emit(2);
+
+    } catch {
+      // this.toast.error('Activation failed. Please check your code and try again.');
+    } finally {
       this.loading.set(false);
-      this.next.emit({
-        code: this.activationCode(),
-        password: this.form.value.password,
-      });
-    }, 900);
+    }
   }
 }

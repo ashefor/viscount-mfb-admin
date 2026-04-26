@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
   selector: 'vmb-auth-footer',
   imports: [],
   templateUrl: './auth-footer.html',
-  styleUrl: './auth-footer.css',
+  styleUrl: './auth-footer.scss',
 })
 export class AuthFooter {
 

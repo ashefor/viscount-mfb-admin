@@ -45,15 +45,15 @@
 }
 
 .code-cell:focus {
-  border-color: var(--red);
-  box-shadow: 0 0 0 3px rgba(237, 28, 36, 0.1);
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(0, 0, 128, 0.1);
 }
 
 .code-cell.filled {
-  background: rgba(237, 28, 36, 0.04);
+  background: rgba(0, 0, 128, 0.04);
   /* border-color: rgba(237, 28, 36, 0.35); */
-  border-color: var(--red);
-  color: var(--red);
+  border-color: var(--navy);
+  color: var(--navy);
 }
 
 .code-cell.error {

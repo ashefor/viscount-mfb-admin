@@ -1,60 +1,59 @@
 import { HttpClient, HttpBackend } from '@angular/common/http';
-import { Component, effect, input, OnInit, signal } from '@angular/core';
+import { Component, input, OnChanges, SimpleChanges, signal } from '@angular/core';
 import { SafeHtml, DomSanitizer } from '@angular/platform-browser';
-import { map, shareReplay } from 'rxjs';
+import { map, shareReplay, take } from 'rxjs';
 import { SvgIconService } from './svg-icon-service';
 
 @Component({
   selector: 'vmb-svg-icon',
-  imports: [],
+  standalone: true,
+  styleUrl: './svg-icon.scss',
   templateUrl: './svg-icon.html',
-  styleUrl: './svg-icon.css',
 })
-export class SvgIcon implements OnInit {
-  iconName = input.required<string>({ 'alias': 'name' });
+export class SvgIcon implements OnChanges {
+  iconName = input.required<string>({ alias: 'name' });
+  // svgIcon = signal<SafeHtml>;
   svgIcon = signal<SafeHtml>('');
-  httpClient: HttpClient;
 
-  constructor(httpBackend: HttpBackend, private sanitizer: DomSanitizer, private svgIconService: SvgIconService) {
+  private httpClient: HttpClient;
+
+  constructor(
+    httpBackend: HttpBackend,
+    private sanitizer: DomSanitizer,
+    private svgIconService: SvgIconService
+  ) {
     this.httpClient = new HttpClient(httpBackend);
-
-    effect(() => {
-      if (this.iconName()) {
-        this.loadSvg();
-      }
-    });
   }
 
-  ngOnInit(): void {
-    // this.loadSvg();
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['iconName']) {
+      this.loadSvg();
+    }
   }
 
-  loadSvg() {
-    if (!this.iconName()) {
+  private loadSvg() {
+    const name = this.iconName();
+
+    if (!name) {
       this.svgIcon.set('');
       return;
     }
 
-    const svgPath = `./icons/${this.iconName()}.svg`;
+    const svgPath = `./icons/${name}.svg`;
 
     if (!this.svgIconService.svgIconMap.has(svgPath)) {
       const svg$ = this.httpClient.get(svgPath, { responseType: 'text' }).pipe(
-        map((svg) => this.sanitizer.bypassSecurityTrustHtml(svg)),
-        shareReplay(1),
+        map(svg => this.sanitizer.bypassSecurityTrustHtml(svg)),
+        shareReplay(1)
       );
+
       this.svgIconService.svgIconMap.set(svgPath, svg$);
     }
-    const cachedSvg$ = this.svgIconService.svgIconMap.get(svgPath);
 
-    cachedSvg$?.subscribe({
+    const cachedSvg$ = this.svgIconService.svgIconMap.get(svgPath)!;
 
-      next: (svg) => {
-        this.svgIcon.set(svg);
-      },
-      error: (error) => {
-        this.svgIcon.set('');
-      },
-    }
-    );
+    cachedSvg$
+      .pipe(take(1))
+      .subscribe(svg => this.svgIcon.set(svg));;
   }
 }

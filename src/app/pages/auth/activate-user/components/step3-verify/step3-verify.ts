@@ -8,15 +8,16 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { interval } from 'rxjs';
-import { AppButtonComponent } from '../../../../../shared/components/app-button/app-button';
-import { OtpInputComponent } from '../../../../../shared/components/otp-input/otp-input';
+import { firstValueFrom, interval } from 'rxjs';
+import { AppButtonComponent } from '@shared/components/app-button/app-button';
+import { OtpInputComponent } from '@shared/components/otp-input/otp-input';
+import { AuthStore } from '@core/store/auth.store';
 
 @Component({
   selector: 'app-step3-verify',
   imports: [AppButtonComponent, OtpInputComponent],
   templateUrl: './step3-verify.html',
-  styleUrl: './step3-verify.css',
+  styleUrl: './step3-verify.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Step3VerifyComponent implements OnInit {
@@ -31,11 +32,12 @@ export class Step3VerifyComponent implements OnInit {
   protected readonly timerPercent = signal<number>(0);
   protected readonly loading = signal<boolean>(false);
   protected readonly showError = signal<boolean>(false);
-  protected readonly otpError = signal<boolean>(false);
 
   protected readonly timerBackground = signal<string>(
     `conic-gradient(var(--gold) 0%, rgba(212, 168, 67, 0.15) 0%)`
   );
+
+  private readonly authStore = inject(AuthStore);
 
   ngOnInit(): void {
     interval(1000)
@@ -46,11 +48,11 @@ export class Step3VerifyComponent implements OnInit {
 
   private tick(): void {
     const secs = 30 - (Math.floor(Date.now() / 1000) % 30);
-    const pct = ((30 - secs) / 30) * 100;
+    const percent = ((30 - secs) / 30) * 100;
     this.timerSeconds.set(secs);
-    this.timerPercent.set(pct);
+    this.timerPercent.set(percent);
     this.timerBackground.set(
-      `conic-gradient(var(--gold) ${pct}%, rgba(212, 168, 67, 0.15) ${pct}%)`
+      `conic-gradient(var(--gold) ${percent}%, rgba(212, 168, 67, 0.15) ${percent}%)`
     );
   }
 
@@ -60,31 +62,26 @@ export class Step3VerifyComponent implements OnInit {
 
   protected onCodeComplete(value: string): void {
     this.totpCode.set(value);
-    // Auto-submit
-    setTimeout(() => {
-      if (this.totpCode().length === 6 && !this.loading()) {
-        this.submit();
-      }
-    }, 200);
   }
 
-  protected submit(): void {
+  protected async submit(): Promise<void> {
     if (this.totpCode().length !== 6 || this.loading()) return;
     this.loading.set(true);
     this.showError.set(false);
 
-    setTimeout(() => {
-      // Demo: '000000' simulates rejection
-      if (this.totpCode() === '000000') {
-        this.showError.set(true);
-        this.otpError.set(true);
-        setTimeout(() => this.otpError.set(false), 500);
-        this.loading.set(false);
-        return;
-      }
-      this.loading.set(false);
+    try {
+      await firstValueFrom(
+        this.authStore.completeTwoFactorSetup({
+          user_id: this.authStore.pendingUserId() || '',
+          code: this.totpCode(),
+        })
+      );
       this.next.emit();
-    }, 900);
+    } catch (error) {
+      this.showError.set(true);
+    } finally {
+      this.loading.set(false);
+    }
   }
 
   protected onRestart(): void {

@@ -200,19 +200,6 @@
   width: 100%;
 }
 
-:host ::ng-deep .activate-user-form-subtitle {
-  font-family: var(--body);
-  font-size: 14.5px;
-  color: var(--ink-dim);
-  line-height: 1.55;
-  margin-bottom: 32px;
-}
-
-:host ::ng-deep .activate-user-form-subtitle strong {
-  color: var(--ink);
-  font-weight: 600;
-}
-
 /* ===== MOBILE STEPPER ===== */
 .mobile-stepper {
   display: none;

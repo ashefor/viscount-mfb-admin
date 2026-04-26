@@ -1,34 +1,25 @@
 <div class="mb-8">
     <div class="auth-form-card-eyebrow">
-  <span class="auth-form-card-label">Password Reset</span>
-  <span class="step-tag">Step 1 of 2</span>
+        <span class="auth-form-card-label">Password Reset</span>
+        <span class="step-tag">Step 1 of 2</span>
+    </div>
+
+    <h1 class="auth-form-card-title">Forgot your <em>password?</em></h1>
+    <p class="auth-form-card-subtitle">
+        Enter the User ID associated with your Viscount account. We will send a secure token to your email to reset your password.
+    </p>
 </div>
 
-<h1 class="auth-form-card-title">Forgot your <em>password?</em></h1>
-<p class="auth-form-card-subtitle">
-  Enter the email address associated with your Viscount account. We'll send you a
-  secure token to reset your password.
-</p>
-</div>
+<vmb-auth-error-banner/>
 
-<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-  <app-input
-    label="Registered Email Address"
-    type="email"
-    placeholder="you@example.com"
-    formControlName="email"
-    [suffixIcon]="'mail-icon'"
-  />
+<form novalidate [formGroup]="form" (ngSubmit)="onSubmit()">
+    <app-input label="Registered User ID" type="text" placeholder="12345678" formControlName="user_id"
+        [suffixIcon]="'person-icon'" />
 
-  <vmb-note-alert-card class="block mb-6" title="For your security">
-    If the email is registered with Viscount, you'll receive a 6-digit reset token
-    within 2 minutes. The token expires after 10 minutes.
-  </vmb-note-alert-card>
+    <vmb-note-alert-card class="block mb-6" title="For your security">
+        If an account is associated with this User ID on Viscount, you will receive a 6-digit reset token in your email within 2 minutes. The token expires after 10 minutes.
+    </vmb-note-alert-card>
 
-  <app-button
-  class="block mt-3.5"
-    type="submit"
-    label="Send Reset Token"
-    [loading]="loading()"
-  />
+    <app-button class="block mt-3.5" type="submit" label="Send Reset Token"
+        [disabled]="form.invalid || loading()" [loading]="loading()" />
 </form>

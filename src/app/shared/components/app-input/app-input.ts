@@ -25,7 +25,7 @@ interface StrengthResult {
 @Component({
   selector: 'app-input',
   templateUrl: './app-input.html',
-  styleUrl: './app-input.css',
+  styleUrl: './app-input.scss',
   imports: [NgTemplateOutlet, SvgIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [

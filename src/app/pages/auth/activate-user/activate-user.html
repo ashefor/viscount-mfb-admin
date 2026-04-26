@@ -14,25 +14,25 @@
       </p>
 
       <div class="brand-steps" aria-label="Activation steps">
-        @for (step of steps; track step.num) {
+        @for (progress of steps; track progress.step) {
           <div
             class="brand-step"
-            [class.active]="stepState(step.num) === 'active'"
-            [class.complete]="stepState(step.num) === 'complete'"
-            [attr.aria-current]="stepState(step.num) === 'active' ? 'step' : null"
+            [class.active]="stepState(progress.step) === 'active'"
+            [class.complete]="stepState(progress.step) === 'complete'"
+            [attr.aria-current]="stepState(progress.step) === 'active' ? 'step' : null"
           >
             <div class="brand-step-num">
-              @if (stepState(step.num) === 'complete') {
+              @if (stepState(progress.step) === 'complete') {
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="20 6 9 17 4 12"/>
                 </svg>
               } @else {
-                {{ step.num }}
+                {{ progress.step }}
               }
             </div>
             <div class="brand-step-body">
-              <div class="brand-step-title">{{ step.title }}</div>
-              <div class="brand-step-desc">{{ step.desc }}</div>
+              <div class="brand-step-title">{{ progress.title }}</div>
+              <div class="brand-step-desc">{{ progress.desc }}</div>
             </div>
           </div>
         }
@@ -60,11 +60,11 @@
 
       <!-- Mobile stepper -->
       <div class="mobile-stepper" aria-hidden="true">
-        @for (step of steps; track step.num) {
+        @for (progress of steps; track progress.step) {
           <div
             class="mobile-step-dot"
-            [class.active]="stepState(step.num) === 'active'"
-            [class.complete]="stepState(step.num) === 'complete'"
+            [class.active]="stepState(progress.step) === 'active'"
+            [class.complete]="stepState(progress.step) === 'complete'"
           ></div>
         }
       </div>

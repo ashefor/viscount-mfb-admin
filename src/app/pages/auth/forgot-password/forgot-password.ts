@@ -18,7 +18,7 @@ import { StepSuccessComponent } from './components/step-success/step-success';
 import { AuthFooter } from '../components/auth-footer/auth-footer';
 import { AuthFormCardFooter } from '../components/auth-form-card-footer/auth-form-card-footer';
 
-export type ForgotStep = 'email' | 'reset' | 'success';
+export type ForgotStep = 'user_id' | 'reset' | 'success';
 
 @Component({
   selector: 'app-forgot-password',
@@ -32,7 +32,7 @@ export type ForgotStep = 'email' | 'reset' | 'success';
     AuthFormCardFooter
   ],
   templateUrl: './forgot-password.html',
-  styleUrl: './forgot-password.css',
+  styleUrl: './forgot-password.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [
     trigger('fadeSlide', [
@@ -47,23 +47,21 @@ export type ForgotStep = 'email' | 'reset' | 'success';
   ],
 })
 export class ForgotPassword {
-  protected readonly currentStep = signal<ForgotStep>('email');
-  protected readonly sentEmail = signal<string>('');
+  protected readonly currentStep = signal<ForgotStep>('user_id');
 
   private readonly router = inject(Router);
 
   stepState(num: 1 | 2): 'active' | 'complete' | 'inactive' {
     const step = this.currentStep();
     if (num === 1) {
-      return step === 'email' ? 'active' : 'complete';
+      return step === 'user_id' ? 'active' : 'complete';
     }
     if (step === 'reset') return 'active';
     if (step === 'success') return 'complete';
     return 'inactive';
   }
 
-  onEmailSubmit(email: string): void {
-    this.sentEmail.set(email);
+  onEmailSubmit(): void {
     this.currentStep.set('reset');
   }
 
@@ -72,7 +70,7 @@ export class ForgotPassword {
   }
 
   onBack(): void {
-    this.currentStep.set('email');
+    this.currentStep.set('user_id');
   }
 
   onSignIn(): void {

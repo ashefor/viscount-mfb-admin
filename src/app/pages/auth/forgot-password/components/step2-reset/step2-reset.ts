@@ -1,41 +1,41 @@
 import {
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    inject,
-    input,
-    OnDestroy,
-    OnInit,
-    output,
-    signal,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject, OnDestroy,
+  OnInit,
+  output,
+  signal
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AppButtonComponent } from '@shared/components/app-button/app-button';
 import { AppInputComponent } from '@shared/components/app-input/app-input';
 import { OtpInputComponent } from '@shared/components/otp-input/otp-input';
+import { AuthErrorBanner } from "@pages/auth/components/auth-error-banner/auth-error-banner";
+import { AuthStore } from '@core/store/auth.store';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'vmb-step2-reset',
-  imports: [ReactiveFormsModule, AppButtonComponent, AppInputComponent, OtpInputComponent],
+  imports: [ReactiveFormsModule, AppButtonComponent, AppInputComponent, OtpInputComponent, AuthErrorBanner],
   templateUrl: './step2-reset.html',
-  styleUrl: './step2-reset.css',
+  styleUrl: './step2-reset.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Step2ResetComponent implements OnInit, OnDestroy {
-  email = input.required<string>();
   success = output<void>();
   back = output<void>();
 
   protected readonly loading = signal(false);
   protected readonly resendCooldown = signal(0);
 
-  private readonly fb = inject(FormBuilder);
+  private readonly formBuilder = inject(NonNullableFormBuilder);
 
-  protected readonly form = this.fb.group({
-    token: [''],
-    password: ['', [Validators.required, Validators.minLength(8)]],
-    confirmPassword: ['', [Validators.required]],
+  protected readonly form = this.formBuilder.group({
+    reset_code: [''],
+    password: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/)]],
+    confirmPassword: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/)]],
   });
 
   protected readonly passwordValue = toSignal(
@@ -43,13 +43,8 @@ export class Step2ResetComponent implements OnInit, OnDestroy {
     { initialValue: '' },
   );
 
-  protected readonly confirmValue = toSignal(
+  protected readonly confirmPasswordValue = toSignal(
     this.form.get('confirmPassword')!.valueChanges,
-    { initialValue: '' },
-  );
-
-  protected readonly tokenValue = toSignal(
-    this.form.get('token')!.valueChanges,
     { initialValue: '' },
   );
 
@@ -59,11 +54,11 @@ export class Step2ResetComponent implements OnInit, OnDestroy {
   protected readonly hasSpecial = computed(() => /[^a-zA-Z0-9]/.test(this.passwordValue() ?? ''));
 
   protected readonly passwordsMatch = computed(
-    () => (this.confirmValue() ?? '').length > 0 && this.passwordValue() === this.confirmValue(),
+    () => (this.confirmPasswordValue() ?? '').length > 0 && this.passwordValue() === this.confirmPasswordValue(),
   );
 
   protected readonly passwordsMismatch = computed(
-    () => (this.confirmValue() ?? '').length > 0 && this.passwordValue() !== this.confirmValue(),
+    () => (this.confirmPasswordValue() ?? '').length > 0 && this.passwordValue() !== this.confirmPasswordValue(),
   );
 
   protected readonly resendDisplay = computed(() => {
@@ -79,16 +74,18 @@ export class Step2ResetComponent implements OnInit, OnDestroy {
 
   private resendInterval: ReturnType<typeof setInterval> | null = null;
 
+  private readonly authStore = inject(AuthStore);
+
   ngOnInit(): void {
-    this.startResendTimer();
+    this.startCooldown(45);
   }
 
   ngOnDestroy(): void {
     if (this.resendInterval) clearInterval(this.resendInterval);
   }
 
-  protected startResendTimer(): void {
-    this.resendCooldown.set(45);
+  startCooldown(seconds: number): void {
+    this.resendCooldown.set(seconds);
     if (this.resendInterval) clearInterval(this.resendInterval);
     this.resendInterval = setInterval(() => {
       this.resendCooldown.update((v) => {
@@ -102,9 +99,23 @@ export class Step2ResetComponent implements OnInit, OnDestroy {
     }, 1000);
   }
 
-  protected onResend(): void {
+
+  protected async onResend(): Promise<void> {
     if (this.resendCooldown() > 0) return;
-    this.startResendTimer();
+     try {
+      await firstValueFrom(
+        this.authStore.resendActivationCode({
+          user_id: this.authStore.pendingUserId()!
+        })
+      );
+
+      // this.toast.success('Activation code sent');
+
+      this.startCooldown(45);
+
+    } catch {
+      // this.toast.error('Failed to resend code');
+    }
   }
 
   protected onUseOtherEmail(): void {
@@ -115,15 +126,20 @@ export class Step2ResetComponent implements OnInit, OnDestroy {
     this.back.emit();
   }
 
-  protected onSubmit(): void {
-    const token = this.tokenValue() ?? '';
-    if (token.length !== 6 || this.loading()) return;
-    if (!this.passwordsMatch() || !this.hasLength()) return;
-    this.loading.set(true);
-    // TODO: replace with real API call
-    setTimeout(() => {
-      this.loading.set(false);
+  protected async onSubmit(): Promise<void> {
+    if (this.form.invalid || this.loading() || this.passwordsMismatch()) return;
+    try {
+      const formValue = this.form.getRawValue();
+      await firstValueFrom(
+        this.authStore.completePasswordReset({
+        user_id: this.authStore.pendingUserId()!,
+        reset_code: formValue.reset_code,
+        password: formValue.password,
+      })
+      )
       this.success.emit();
-    }, 1200);
+    } catch (error) {
+      // Handle error (e.g., show error message)
+    }
   }
 }

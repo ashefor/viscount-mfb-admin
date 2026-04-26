@@ -13,7 +13,7 @@ export type ButtonWidth = 'full' | 'auto';
 @Component({
   selector: 'app-button',
   templateUrl: './app-button.html',
-  styleUrl: './app-button.css',
+  styleUrl: './app-button.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.btn-loading]': 'loading()',

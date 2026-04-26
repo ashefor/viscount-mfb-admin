@@ -32,10 +32,6 @@
                     <div class="stat-value">24<span class="unit">/ 7</span></div>
                     <div class="stat-label">Availability</div>
                 </div>
-                <div class="stat-item">
-                    <div class="stat-value">051126</div>
-                    <div class="stat-label">CBN Licence</div>
-                </div>
             </div>
         </section>
 
@@ -57,33 +53,18 @@
                     <p class="auth-form-card-subtitle">Enter your credentials and two-factor code to continue.</p>
                 </div>
 
-                <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-5" novalidate>
-                    <app-input label="User ID" placeholder="Customer ID or email address" [suffixIcon]="'person-icon'"
-                        formControlName="userId" />
+                <vmb-auth-error-banner/>
+
+                <form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-5" novalidate>
+                    <app-input label="User ID" placeholder="User ID" [suffixIcon]="'person-icon'"
+                        formControlName="user_id" />
 
                     <app-input label="Password" type="password" placeholder="Enter your password"
                         [labelHint]="forgotHintHtml" formControlName="password" />
 
                     <div class="otp-block">
-                        <vmb-otp-input label="Two-Factor OTP" labelSuffix="6 digits" [length]="6" [error]="otpError()"
-                            ariaLabel="Two-factor authentication code" formControlName="otpCode"
-                            (complete)="onOtpComplete($event)" cellStyle="    width: 100%; border-radius: 6px;     aspect-ratio: 1 / 1.15;" />
-                        <div class="otp-meta">
-                            <span>Code sent to your registered device</span>
-                            <span class="otp-actions">
-                                <button type="button" class="otp-resend" [disabled]="resendCooldown() > 0"
-                                    (click)="onResend()">Resend</button>
-                                @if (resendDisplay()) {
-                                <span class="otp-timer" aria-live="polite" aria-atomic="true">{{ resendDisplay()
-                                    }}</span>
-                                }
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="trust-row">
-                        <input type="checkbox" id="trust-device" class="trust-check" formControlName="trustDevice" />
-                        <label for="trust-device" class="trust-label">Trust this device for 30 days</label>
+                        <vmb-otp-input label="Two-Factor OTP" labelSuffix="6 digits" [length]="6"
+                            ariaLabel="Two-factor authentication code" formControlName="code" cellStyle="width: 100%; border-radius: 6px; aspect-ratio: 1 / 1.15;" />
                     </div>
 
                    <app-button label="Authenticate & Sign In" type="submit" theme="primary" fill="block"
@@ -106,7 +87,7 @@
 </div>
 
 <ng-template #forgotHintHtml>
-    <a href="/auth/forgot-password" style="font-family: var(--ui);
+    <a [routerLink]="['/auth/forgot-password']" style="font-family: var(--ui);
     font-size: 11.5px;
     font-weight: 600;
     letter-spacing: 0.02em;

@@ -5,7 +5,7 @@ import { SvgIcon } from '../svg-icon/svg-icon';
   selector: 'vmb-note-alert-card',
   imports: [SvgIcon],
   templateUrl: './note-alert-card.html',
-  styleUrl: './note-alert-card.css',
+  styleUrl: './note-alert-card.scss',
 })
 export class NoteAlertCard {
   theme = input<'primary' | 'secondary'>('primary');

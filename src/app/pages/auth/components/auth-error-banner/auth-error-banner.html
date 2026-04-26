@@ -1,0 +1,11 @@
+@if (authStore.authenticationError()) {
+<div class="error-banner" role="alert" aria-live="assertive">
+  <vmb-svg-icon class="icon" name="information-icon"/>
+  <div class="error-banner-text">
+    <strong>Activation error</strong>
+    <span [innerHTML]="authStore.authenticationError() | safeHtml">
+
+    </span>
+  </div>
+</div>
+}

@@ -1,6 +1,7 @@
 /* You can add global styles to this file, and also import other style files */
 
-@import "tailwindcss";
+@use "tailwindcss";
+@use "@angular/cdk/overlay-prebuilt.css";
 
 
 :root {
@@ -45,6 +46,8 @@ body {
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
     line-height: normal;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 
 body {
@@ -244,4 +247,147 @@ body::before {
 @media (max-width: 680px) {
   .auth-form-card-title { font-size: 28px; }
   .auth-form-card { padding: 34px 26px 28px; }
+}
+
+//loader
+.loader-panel {
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  overflow: hidden;
+  background-color: rgb(17 24 39 / var(--tw-bg-opacity));
+  --tw-bg-opacity: 0.5;
+  transition-property: color, background-color, border-color,
+    text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter,
+    backdrop-filter;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+// error banner
+.error-banner {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(237, 28, 36, 0.05);
+  border: 1px solid rgba(237, 28, 36, 0.2);
+  border-left: 3px solid var(--red);
+  border-radius: 8px;
+  margin-bottom: 20px;
+  animation: shake 0.4s ease;
+}
+
+.error-banner .icon {
+  flex-shrink: 0;
+  color: var(--red);
+  margin-top: 1px;
+}
+
+.error-banner-text {
+  font-family: var(--body);
+  font-size: 12.5px;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.error-banner-text strong {
+  color: var(--red);
+  font-weight: 700;
+  font-family: var(--ui);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 3px;
+}
+
+// loader styles
+.custom-logo-loader {
+height: 100%;
+justify-content: center;
+width: 100%;
+align-items: center;
+display: flex;
+
+  .loading-wrapper {
+    background: transparent;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 70%;
+    box-shadow: none !important;
+  }
+
+  .custom-loader-content {
+    background-color: white;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    position: relative;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    z-index: 10;
+  }
+
+  .custom-loader-content::before {
+    content: "";
+    position: absolute;
+    
+    // top: -5px;
+    // left: -5px;
+    width: 70px;
+    /* Outer diameter of the ring */
+    height: 70px;
+
+    border: 5px solid var(--red);// rgba(56, 128, 255, 0.2);
+    /* Light transparent base color for the track */
+    border-top-color: var(--navy);
+    /* Accent color for the moving part of the ring */
+
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    z-index: 5;
+  }
+
+  /* The logo image itself */
+  .loader-logo {
+    width: 50px;
+    height: 50px;
+    position: relative;
+    top: 2.5px;
+    animation: zoomInOut 1.5s infinite ease-in-out;
+  }
+}
+
+/* Keyframes for the logo zoom effect */
+@keyframes zoomInOut {
+  0% {
+    transform: scale(0.8);
+  }
+
+  50% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(0.8);
+  }
+}
+
+/* NEW: Keyframes for the continuous rotation of the ring */
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }

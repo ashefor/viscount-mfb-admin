@@ -6,6 +6,5 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class SvgIconService {
-  public svgIconMap: Map<string, Observable<SafeHtml>> = new Map<string, Observable<SafeHtml>>();
-  jshsh = this.svgIconMap.get('')?.subscribe()
+  public svgIconMap = new Map<string, Observable<SafeHtml>>();
 }

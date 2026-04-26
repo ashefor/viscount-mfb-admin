@@ -20,7 +20,7 @@ import { isString } from '@core/utils/check-types';
 @Component({
   selector: 'vmb-otp-input',
   templateUrl: './otp-input.html',
-  styleUrl: './otp-input.css',
+  styleUrl: './otp-input.scss',
   imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -33,7 +33,6 @@ import { isString } from '@core/utils/check-types';
 })
 export class OtpInputComponent implements ControlValueAccessor, OnChanges {
   length = input<number>(6);
-  error = input<boolean>(false);
   label = input<string>('Activation Code');
   cellStyle = input<string | null>(null);
   /** Accessible label for screen readers */

@@ -1,86 +1,34 @@
 <div class="activate-user-form-step-label">Step 1 of 3</div>
 <h2 class="activate-user-form-title">Confirm your <em>identity</em></h2>
 <p class="activate-user-form-subtitle">
-  Use the activation code we sent to <strong>op***&#64;viscount.ng</strong> along with the User ID
-  provided in your welcome email. Then choose a new password.
+  Use the activation code sent to your email along with the User ID provided in your welcome email, then create a new password.
 </p>
 
-@if (showError()) {
-  <div class="error-banner" role="alert" aria-live="assertive">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-    </svg>
-    <div class="error-banner-text">
-      <strong>Invalid activation code</strong>
-      The code you entered doesn't match what we have on record. Please double-check or request a new code.
-    </div>
-  </div>
-}
+<vmb-auth-error-banner/>
 
-<div class="mb-5">
-  <app-input
-    label="User ID"
-    [labelHint]="userIdLabelHint"
-    type="text"
-    disabled
-    suffixIcon="lock-icon"
-    [value]="'88828288'"
-    [suffixIconLocked]="true"
-  />
-</div>
-
-<div class="mb-5">
-  <vmb-otp-input
-  [labelSuffix]="otpResend"
-    [length]="6"
-    [error]="otpError()"
-    ariaLabel="6-digit activation code"
-    (complete)="onCodeChange($event)"
-     cellStyle="    width: 100%;
-    aspect-ratio: 1 / 1.15;
-    padding: 0;
-    text-align: center;
-    font-family: var(--serif);
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--navy);
-    background: #fff;
-    border-radius: 6px;
-    outline: none;
-    transition: all 0.2s;
-    caret-color: var(--red);"
-  />
-</div>
-
-<form [formGroup]="form" (ngSubmit)="onSubmit()">
+<form novalidate autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
   <div class="mb-5">
-    <app-input
-      label="Choose Password"
-      type="password"
-      placeholder="At least 8 characters"
-      formControlName="password"
-    showPasswordStrength
-    />
+  <app-input label="User ID" [labelHint]="userIdLabelHint" type="text" suffixIcon="lock-icon"
+   formControlName="user_id" [suffixIconLocked]="true" />
+</div>
+
+<div class="mb-5">
+  <vmb-otp-input [labelSuffix]="otpResend" [length]="6" ariaLabel="6-digit activation code"
+   formControlName="activation_code" cellStyle="width: 100%;
+    aspect-ratio: 1 / 1.15;" />
+</div>
+
+  <div class="mb-5">
+    <app-input label="Choose Password" type="password" placeholder="At least 8 characters"
+      formControlName="password" showPasswordStrength />
   </div>
 
-   <vmb-note-alert-card
-   class="block mb-6"
-    theme="primary"
-    title="Password Requirements"
-    iconName="information-icon"
-  >
-      At least 8 characters, with a mix of uppercase, lowercase, numbers, and a symbol for best strength.
+  <vmb-note-alert-card class="block mb-6" theme="primary" title="Password Requirements" iconName="information-icon">
+    At least 8 characters, with a mix of uppercase, lowercase, numbers, and a symbol for best strength.
   </vmb-note-alert-card>
 
-  <app-button
-    label="Continue to Authenticator"
-    theme="primary"
-    fill="block"
-    type="submit"
-    [loading]="loading()"
-    [disabled]="!isStep1Valid()"
-    (clicked)="onSubmit()"
-  />
+  <app-button label="Continue to Authenticator" theme="primary" fill="block" type="submit" [loading]="loading()"
+    [disabled]="form.invalid || loading()"/>
 </form>
 
 <ng-template #userIdLabelHint>
@@ -94,16 +42,11 @@
 </ng-template>
 
 <ng-template #otpResend>
-  <button
-      type="button"
-      class="field-resend"
-      [disabled]="resendCooldown() > 0"
-      (click)="onResend()"
-    >
-      @if (resendCooldown() > 0) {
-        Resend in {{ resendCooldown() }}s
-      } @else {
-        Resend Code
-      }
-    </button>
+  <button type="button" class="field-resend" [disabled]="resendCooldown() > 0" (click)="onResend()">
+    @if (resendCooldown() > 0) {
+    Resend in {{ resendCooldown() }}s
+    } @else {
+    Resend Code
+    }
+  </button>
 </ng-template>

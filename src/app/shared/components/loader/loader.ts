@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
   selector: 'vmb-loader',
   imports: [],
   templateUrl: './loader.html',
-  styleUrl: './loader.css',
+  styleUrl: './loader.scss',
 })
 export class Loader {
 

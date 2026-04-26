@@ -5,7 +5,7 @@ import { AppButtonComponent } from '@shared/components/app-button/app-button';
   selector: 'vmb-step-success',
   imports: [AppButtonComponent],
   templateUrl: './step-success.html',
-  styleUrl: './step-success.css',
+  styleUrl: './step-success.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StepSuccessComponent {

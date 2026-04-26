@@ -11,7 +11,7 @@ import { AppButtonComponent } from '../../../../../shared/components/app-button/
   selector: 'app-step4-success',
   imports: [AppButtonComponent],
   templateUrl: './step4-success.html',
-  styleUrl: './step4-success.css',
+  styleUrl: './step4-success.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Step4SuccessComponent {
@@ -21,6 +21,6 @@ export class Step4SuccessComponent {
 
   protected onSignIn(): void {
     this.signIn.emit();
-    this.router.navigate(['/login']);
+    this.router.navigate(['/auth/login']);
   }
 }
