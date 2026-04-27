@@ -1,0 +1,17 @@
+:host {
+  display: block;
+  animation: fadeIn 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.content {
+  padding: 28px 32px 40px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+  .content {
+    padding: 20px 18px 40px;
+  }
+}

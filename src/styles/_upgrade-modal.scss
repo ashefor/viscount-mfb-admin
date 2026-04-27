@@ -1,0 +1,189 @@
+.upgrade-summary-card {
+  padding: 20px;
+  background: rgba(212, 168, 67, 0.08);
+  border: 1px solid rgba(212, 168, 67, 0.3);
+  border-radius: 12px;
+  margin-bottom: 4px;
+}
+
+.usc-label {
+  font-family: var(--ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.usc-balance {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+
+  span {
+    font-size: 18px;
+    color: var(--ink-dim);
+  }
+}
+
+.usc-limits {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.usc-limit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.usc-limit-label {
+  font-family: var(--ui);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.usc-limit-val {
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-soft);
+}
+
+.usc-limit-sep {
+  width: 1px;
+  height: 28px;
+  background: rgba(212, 168, 67, 0.2);
+}
+
+/* Tier cards */
+.tier-card {
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tier-card.current {
+  background: rgba(255, 255, 255, 0.02);
+  opacity: 0.7;
+}
+
+.tier-card.recommended {
+  background: rgba(212, 168, 67, 0.06);
+  border-color: rgba(212, 168, 67, 0.4);
+  box-shadow: 0 0 20px -6px rgba(212, 168, 67, 0.15);
+}
+
+.tier-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.tier-name {
+  font-family: var(--ui);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.tier-limits {
+  font-family: var(--ui);
+  font-size: 11px;
+  color: var(--ink-faint);
+  letter-spacing: 0.04em;
+  margin-top: 3px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sep { color: var(--line); }
+
+.tier-badge {
+  font-family: var(--ui);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.tier-badge.current { background: rgba(255, 255, 255, 0.08); color: var(--ink-dim); }
+.tier-badge.recommended { background: var(--gold); color: var(--navy-deep); }
+
+.tier-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tier-benefit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--body);
+  font-size: 13px;
+  color: var(--ink-dim);
+
+  svg { flex-shrink: 0; }
+}
+
+.tier-card.recommended .tier-benefit svg { color: var(--gold); }
+.tier-card.current .tier-benefit svg { color: var(--ink-faint); }
+.tier-card.available .tier-benefit svg { color: var(--green); }
+
+.tier-upgrade-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 8px;
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  width: 100%;
+}
+
+.tier-card.recommended .tier-upgrade-btn {
+  background: var(--gold);
+  color: var(--navy-deep);
+}
+
+.tier-card.recommended .tier-upgrade-btn:hover {
+  background: var(--gold-soft);
+  box-shadow: 0 8px 20px -6px rgba(212, 168, 67, 0.4);
+  transform: translateY(-1px);
+}
+
+.tier-card.available .tier-upgrade-btn {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--white);
+  border: 1px solid var(--line);
+}
+
+.tier-card.available .tier-upgrade-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}

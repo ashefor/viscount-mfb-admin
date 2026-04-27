@@ -1,0 +1,199 @@
+/* ===== BASE BUTTON ===== */
+.btn {
+  padding: 14px 22px;
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: none;
+  white-space: nowrap;
+  text-decoration: none;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  line-height: normal;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+}
+
+/* ===== SIZE VARIANTS ===== */
+.btn-sm {
+  padding: 8px 14px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  gap: 7px;
+  border-radius: 6px;
+}
+
+.btn-lg {
+  padding: 17px 28px;
+  font-size: 14.5px;
+  gap: 12px;
+  border-radius: 10px;
+}
+
+/* ===== BLOCK (solid fill) ===== */
+
+/* Primary / Navy — block */
+.btn-block.theme-primary {
+  background: var(--navy);
+  color: var(--white);
+  border: 1.5px solid transparent;
+}
+
+.btn-block.theme-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.2) 50%, transparent 65%);
+  transform: translateX(-100%);
+  transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.btn-block.theme-primary:hover:not(:disabled) {
+  background: var(--navy-light);
+  box-shadow: 0 12px 30px -10px rgba(27, 42, 91, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-block.theme-primary:hover:not(:disabled)::before {
+  transform: translateX(100%);
+}
+
+.btn-block.theme-primary:disabled {
+  background: rgba(26, 31, 54, 0.1);
+  color: var(--auth-ink-faint);
+  box-shadow: none;
+  transform: none;
+}
+
+/* Secondary / Red — block */
+.btn-block.theme-secondary {
+  background: var(--red);
+  color: var(--white);
+  border: 1.5px solid transparent;
+}
+
+.btn-block.theme-secondary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.2) 50%, transparent 65%);
+  transform: translateX(-100%);
+  transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.btn-block.theme-secondary:hover:not(:disabled) {
+  background: var(--red-deep);
+  box-shadow: 0 12px 30px -10px rgba(237, 28, 36, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-block.theme-secondary:hover:not(:disabled)::before {
+  transform: translateX(100%);
+}
+
+.btn-block.theme-secondary:disabled {
+  background: rgba(26, 31, 54, 0.1);
+  color: var(--auth-ink-faint);
+  box-shadow: none;
+  transform: none;
+}
+
+/* Gold — block */
+.btn-block.theme-gold {
+  background: var(--gold);
+  color: var(--navy-deep);
+  border: 1.5px solid transparent;
+}
+
+.btn-block.theme-gold::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.25) 50%, transparent 65%);
+  transform: translateX(-100%);
+  transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.btn-block.theme-gold:hover:not(:disabled) {
+  background: var(--gold-soft);
+  box-shadow: 0 12px 30px -10px rgba(212, 168, 67, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-block.theme-gold:hover:not(:disabled)::before {
+  transform: translateX(100%);
+}
+
+.btn-block.theme-gold:disabled {
+  background: rgba(212, 168, 67, 0.25);
+  color: rgba(9, 18, 54, 0.5);
+  box-shadow: none;
+  transform: none;
+}
+
+/* White — block */
+.btn-block.theme-white {
+  background: var(--white);
+  color: var(--navy-deep);
+  border: 1.5px solid transparent;
+}
+
+.btn-block.theme-white:hover:not(:disabled) {
+  background: var(--cream);
+  box-shadow: 0 12px 30px -10px rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.btn-block.theme-white:disabled {
+  background: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.4);
+  box-shadow: none;
+  transform: none;
+}
+
+/* ===== OUTLINE ===== */
+
+/* Primary / Navy — outline */
+.btn-outline.theme-primary {
+  background: transparent;
+  color: var(--auth-ink-dim);
+  border: 1.5px solid rgba(26, 31, 54, 0.12);
+}
+
+.btn-outline.theme-primary:hover:not(:disabled) {
+  background: rgba(27, 42, 91, 0.06);
+  border-color: var(--navy-light);
+  color: var(--navy-light);
+}
+
+/* Secondary / Red — outline */
+.btn-outline.theme-secondary {
+  background: transparent;
+  color: var(--auth-ink-dim);
+  border: 1.5px solid rgba(26, 31, 54, 0.12);
+}
+
+.btn-outline.theme-secondary:hover:not(:disabled) {
+  background: rgba(237, 28, 36, 0.05);
+  border-color: var(--red-deep);
+  color: var(--red-deep);
+}
+
+/* Shared outline/clear disabled */
+.btn-outline:disabled,
+.btn-clear:disabled {
+  color: var(--auth-ink-faint);
+  border-color: rgba(26, 31, 54, 0.12);
+}

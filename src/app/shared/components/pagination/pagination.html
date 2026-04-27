@@ -1,0 +1,36 @@
+<div class="pagination" [class]="styleClass()">
+  <p class="pagination-info">
+    Showing <strong>{{ rangeStart() }}–{{ rangeEnd() }}</strong> of <strong>{{ total() }}</strong>
+  </p>
+
+  <div class="pagination-controls" role="navigation" aria-label="Pagination">
+    <button
+      type="button"
+      class="page-btn"
+      [disabled]="_currentPage() === 1"
+      (click)="prev()"
+      aria-label="Previous page">
+      ←
+    </button>
+
+    @for (page of pages(); track page) {
+      <button
+        type="button"
+        class="page-btn"
+        [class.active]="page === _currentPage()"
+        [attr.aria-current]="page === _currentPage() ? 'page' : null"
+        (click)="goTo(page)">
+        {{ page }}
+      </button>
+    }
+
+    <button
+      type="button"
+      class="page-btn"
+      [disabled]="_currentPage() === totalPages()"
+      (click)="next()"
+      aria-label="Next page">
+      →
+    </button>
+  </div>
+</div>

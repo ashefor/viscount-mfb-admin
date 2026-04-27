@@ -1,0 +1,298 @@
+<div class="content">
+  <!-- Page head -->
+  <div class="page-head">
+    <div class="page-head-left">
+      <vmb-page-eyebrow label="Access Control" />
+      <h1 class="page-title">User <em>management</em></h1>
+      <p class="page-sub">Manage the team with access to your Viscount corporate internet banking. Create users, assign roles, and control who can initiate or approve transactions.</p>
+    </div>
+
+    <div class="page-actions">
+      <app-button
+        label="Export"
+        theme="primary"
+        fill="outline"
+        size="medium"
+        (clicked)="exportUsers()">
+      </app-button>
+      <app-button
+        label="Create User"
+        theme="secondary"
+        fill="block"
+        size="medium"
+        (clicked)="navigateToCreate()">
+      </app-button>
+    </div>
+  </div>
+
+  <!-- Stats row -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Total Users</span>
+        <div class="stat-icon navy">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+      </div>
+      <div class="stat-value">{{ users().length }}</div>
+      <div class="stat-sub">Across 3 roles</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Active</span>
+        <div class="stat-icon green">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+      </div>
+      <div class="stat-value">{{ activeCount() }}</div>
+      <div class="stat-sub">Currently signed in</div>
+    </div>
+
+    <div class="stat-card highlight">
+      <div class="stat-top">
+        <span class="stat-label">Pending Approval</span>
+        <div class="stat-icon gold">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+      </div>
+      <div class="stat-value">{{ pendingCount() }}</div>
+      <div class="stat-sub">Awaiting your review</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Inactive</span>
+        <div class="stat-icon grey">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+          </svg>
+        </div>
+      </div>
+      <div class="stat-value">{{ inactiveCount() }}</div>
+      <div class="stat-sub">Deactivated this month</div>
+    </div>
+  </div>
+
+  <!-- Filter row -->
+  <div class="filter-row">
+    <div class="filter-left">
+      <div class="search-wrap">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="search"
+          class="search-input"
+          placeholder="Search by name, email, or user ID…"
+          aria-label="Search users"
+          [value]="searchQuery()"
+          (input)="onSearch($event)" />
+      </div>
+
+      <ng-template #allTabLabelTpl>All <span class="count">{{ users().length }}</span></ng-template>
+      <ng-template #activeTabLabelTpl>Active <span class="count">{{ activeCount() }}</span></ng-template>
+      <ng-template #pendingTabLabelTpl>Pending <span class="count">{{ pendingCount() }}</span></ng-template>
+      <ng-template #inactiveTabLabelTpl>Inactive <span class="count">{{ inactiveCount() }}</span></ng-template>
+
+      <vmb-tabs defaultActiveTabId="all" (tabClicked)="onFilterChange($event.tab.id)">
+        <vmb-tab id="all" [label]="allTabLabelTpl"></vmb-tab>
+        <vmb-tab id="active" [label]="activeTabLabelTpl"></vmb-tab>
+        <vmb-tab id="pending" [label]="pendingTabLabelTpl"></vmb-tab>
+        <vmb-tab id="inactive" [label]="inactiveTabLabelTpl"></vmb-tab>
+      </vmb-tabs>
+    </div>
+
+    <select class="sort-select" aria-label="Sort users" (change)="onSortChange($event)">
+      <option value="latest">Latest first</option>
+      <option value="name">Name A–Z</option>
+      <option value="role">Role</option>
+      <option value="status">Status</option>
+    </select>
+  </div>
+
+  <!-- Users table -->
+  <div class="users-table" role="table" aria-label="Users">
+    <div class="users-table-head" role="row">
+      <div class="th" role="columnheader">User</div>
+      <div class="th" role="columnheader">Contact</div>
+      <div class="th" role="columnheader">Role</div>
+      <div class="th" role="columnheader">Status</div>
+      <div class="th" role="columnheader">Last Active</div>
+      <div class="th right" role="columnheader">Actions</div>
+    </div>
+
+    @for (user of paginatedUsers(); track user.id) {
+      <div class="user-row" role="row">
+        <div class="user-cell" role="cell">
+          <div class="user-avatar" [class]="user.color" aria-hidden="true">{{ user.initials }}</div>
+          <div>
+            <div class="user-name">
+              {{ user.name }}
+              @if (user.isCurrentUser) {
+                <span style="font-family: var(--ui); font-size: 10px; color: var(--gold); margin-left: 6px; font-weight: 700; letter-spacing: 0.1em;" aria-label="(you)">· YOU</span>
+              }
+            </div>
+            <div class="user-id">{{ user.id }}</div>
+          </div>
+        </div>
+
+        <div class="contact-cell" role="cell">
+          <div class="email-text">{{ user.email }}</div>
+          <div class="phone-text">{{ user.phone }}</div>
+        </div>
+
+        <div role="cell">
+          <span class="role-chip" [class]="user.role">{{ roleLabel(user.role) }}</span>
+        </div>
+
+        <div role="cell">
+          <span class="status-chip" [class]="user.status">
+            <span class="dot" aria-hidden="true"></span>
+            @switch (user.status) {
+              @case ('active') { Active }
+              @case ('pending') { Pending Approval }
+              @case ('inactive') { Inactive }
+            }
+          </span>
+        </div>
+
+        <div class="date-cell" role="cell">
+          {{ user.lastActive }}
+          <span class="relative">{{ user.lastActiveRelative }}</span>
+        </div>
+
+        <div class="actions-cell" role="cell">
+          @if (!user.isCurrentUser) {
+            @if (user.status === 'pending') {
+              <button
+                type="button"
+                class="action-btn approve"
+                (click)="openConfirm('approve', user)"
+                [attr.aria-label]="'Approve ' + user.name">
+                Approve
+              </button>
+            }
+            @if (user.status === 'active') {
+              <button
+                type="button"
+                class="action-btn deactivate"
+                (click)="openConfirm('deactivate', user)"
+                [attr.aria-label]="'Deactivate ' + user.name">
+                Deactivate
+              </button>
+            }
+            @if (user.status === 'inactive') {
+              <button
+                type="button"
+                class="action-btn activate"
+                (click)="openConfirm('activate', user)"
+                [attr.aria-label]="'Activate ' + user.name">
+                Activate
+              </button>
+            }
+            <button
+              type="button"
+              class="action-kebab"
+              [attr.aria-label]="'More actions for ' + user.name">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="1"/>
+                <circle cx="12" cy="5" r="1"/>
+                <circle cx="12" cy="19" r="1"/>
+              </svg>
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="action-kebab"
+              disabled
+              aria-label="You cannot modify your own account"
+              title="You cannot modify your own account">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="1"/>
+                <circle cx="12" cy="5" r="1"/>
+                <circle cx="12" cy="19" r="1"/>
+              </svg>
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <vmb-pagination
+      [total]="filteredUsers().length"
+      [pageSize]="pageSize()"
+      [currentPage]="currentPage()"
+      (pageChange)="onPageChange($event)">
+    </vmb-pagination>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+@if (confirmState()) {
+  <div class="confirm-backdrop" role="dialog" [attr.aria-label]="actionLabel(confirmState()!.action)" (click)="dismissConfirm()">
+    <div class="confirm-modal" [class.warn]="confirmState()!.action === 'approve'" (click)="$event.stopPropagation()">
+      <div class="confirm-icon" [class.danger]="confirmState()!.action === 'deactivate'" [class.warning]="confirmState()!.action === 'approve' || confirmState()!.action === 'activate'">
+        @if (confirmState()!.action === 'deactivate') {
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+          </svg>
+        } @else {
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        }
+      </div>
+      <h2 class="confirm-title">{{ actionLabel(confirmState()!.action) }}?</h2>
+      <p class="confirm-text">
+        @if (confirmState()!.action === 'deactivate') {
+          Are you sure you want to deactivate <strong>{{ confirmState()!.user.name }}</strong>? They will lose access immediately.
+        } @else if (confirmState()!.action === 'approve') {
+          Approve <strong>{{ confirmState()!.user.name }}</strong> as {{ roleLabel(confirmState()!.user.role) }}? They will gain access to the platform.
+        } @else {
+          Reactivate <strong>{{ confirmState()!.user.name }}</strong>? They will regain platform access.
+        }
+      </p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-secondary" (click)="dismissConfirm()">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="confirmAction()">{{ actionLabel(confirmState()!.action) }}</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Toast -->
+@if (toast()) {
+  <div
+    class="toast"
+    [class]="toast()!.type"
+    [class.shown]="toastVisible()"
+    role="status"
+    aria-live="polite">
+    <div class="toast-icon" aria-hidden="true">
+      @if (toast()!.type === 'success') {
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      } @else if (toast()!.type === 'warning') {
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      }
+    </div>
+    <span class="toast-text">{{ toast()!.message }}</span>
+  </div>
+}

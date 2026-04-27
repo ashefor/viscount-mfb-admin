@@ -1,0 +1,17 @@
+<div class="filter-tabs" [class]="styleClass()">
+  @for (tab of tabs(); track tab.id(); let i = $index) {
+    <button
+      type="button"
+      class="filter-tab"
+      role="tab"
+      [class.active]="_activeTabId() === tab.id()"
+      [attr.aria-selected]="_activeTabId() === tab.id()"
+      (click)="selectTab(tab, i)">
+      @if (isString(tab.label())) {
+        {{ tab.label() }}
+      } @else {
+        <ng-container [ngTemplateOutlet]="asTemplate(tab.label())" />
+      }
+    </button>
+  }
+</div>

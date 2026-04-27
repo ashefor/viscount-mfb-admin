@@ -1,1 +1,425 @@
-<p>dashboard works!</p>
+<div class="content">
+  <div class="content-grid">
+
+    <!-- ===== LEFT COLUMN ===== -->
+    <div class="left-col">
+
+      <!-- BALANCE CARD -->
+      <div class="balance-card">
+        <div class="bc-header">
+          <button
+            class="account-switch"
+            type="button"
+            aria-label="Switch account"
+            (click)="openAccountSwitch()">
+            <div class="account-switch-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/>
+              </svg>
+            </div>
+            <div class="account-switch-text">
+              Main <span class="sep">—</span> <span class="tag">Savings</span>
+            </div>
+            <svg class="account-switch-chev" width="12" height="12" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+
+          <button
+            class="bc-toggle"
+            type="button"
+            [attr.aria-label]="balanceVisible() ? 'Hide balance' : 'Show balance'"
+            (click)="toggleBalance()">
+            @if (balanceVisible()) {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              Hide
+            } @else {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+              Show
+            }
+          </button>
+        </div>
+
+        <div class="bc-label">Available Balance</div>
+        <div class="bc-amount" [class.hidden]="!balanceVisible()" aria-live="polite">
+          <span class="currency" aria-hidden="true">₦</span>1,284,650<span class="kobo">.42</span>
+        </div>
+
+        <div class="bc-overdraft">
+          <span class="bc-overdraft-label">Overdraft Available</span>
+          <span class="bc-overdraft-amount" [class.hidden]="!balanceVisible()">₦200,000.00</span>
+        </div>
+
+        <div class="bc-footer">
+          <div class="bc-nuban">
+            <span class="bc-nuban-label">NUBAN</span>
+            <span class="bc-nuban-number">5112 600 042</span>
+          </div>
+          <button
+            class="bc-copy"
+            type="button"
+            [class.copied]="copiedNuban()"
+            [attr.aria-label]="copiedNuban() ? 'Copied!' : 'Copy NUBAN'"
+            (click)="copyNuban()">
+            @if (copiedNuban()) {
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              Copied!
+            } @else {
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              Copy
+            }
+          </button>
+        </div>
+      </div>
+
+      <!-- QUICK ACTIONS -->
+      <div class="quick-actions">
+        <button class="qa-tile" type="button">
+          <div class="qa-icon red" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </div>
+          <div class="qa-label">Send Money</div>
+        </button>
+
+        <button class="qa-tile" type="button">
+          <div class="qa-icon gold" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </div>
+          <div class="qa-label">Pay Bills</div>
+        </button>
+
+        <button class="qa-tile" type="button">
+          <div class="qa-icon blue" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </div>
+          <div class="qa-label">Statement</div>
+        </button>
+
+        <button class="qa-tile" type="button">
+          <div class="qa-icon green" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="20" x2="12" y2="10"/>
+              <line x1="18" y1="20" x2="18" y2="4"/>
+              <line x1="6" y1="20" x2="6" y2="16"/>
+            </svg>
+          </div>
+          <div class="qa-label">Fixed Deposit</div>
+        </button>
+
+        <button class="qa-tile" type="button">
+          <div class="qa-icon purple" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 7h-9"/><path d="M14 17H5"/>
+              <circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>
+            </svg>
+          </div>
+          <div class="qa-label">Loans</div>
+        </button>
+      </div>
+
+      <!-- TRANSACTIONS -->
+      <div class="section-head">
+        <div>
+          <div class="section-title">Recent <em>Transactions</em></div>
+          <div class="section-sub">Last 30 days · Main — Savings</div>
+        </div>
+        <a class="section-action" href="#" aria-label="View all transactions">
+          View all
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </a>
+      </div>
+
+      <div class="transactions" role="list" aria-label="Recent transactions">
+        <div class="txn-group-label">
+          Today, 25 Apr
+          <span class="count">3 transactions</span>
+        </div>
+
+        <div class="txn" role="listitem">
+          <div class="txn-icon credit" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 14 12 9 7 14"/><line x1="12" y1="20" x2="12" y2="9"/>
+            </svg>
+          </div>
+          <div class="txn-body">
+            <div class="txn-title">Salary — April 2026</div>
+            <div class="txn-meta">
+              <span>Fidelity Bank Plc</span>
+              <span class="dot" aria-hidden="true">·</span>
+              <span class="ref">NIP/202504250847/SAL-0042</span>
+            </div>
+          </div>
+          <div>
+            <div class="txn-amount credit">+ ₦750,000.00</div>
+            <div class="txn-amount-sub">08:47 AM</div>
+          </div>
+        </div>
+
+        <div class="txn" role="listitem">
+          <div class="txn-icon debit" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="4" x2="12" y2="15"/>
+              <polyline points="17 10 12 15 7 10"/>
+            </svg>
+          </div>
+          <div class="txn-body">
+            <div class="txn-title">DSTV Subscription</div>
+            <div class="txn-meta">
+              <span>Bills Payment</span>
+              <span class="dot" aria-hidden="true">·</span>
+              <span class="ref">BILL/20250425/DST-7714</span>
+            </div>
+          </div>
+          <div>
+            <div class="txn-amount">- ₦22,500.00</div>
+            <div class="txn-amount-sub">10:15 AM</div>
+          </div>
+        </div>
+
+        <div class="txn" role="listitem">
+          <div class="txn-icon bill" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>
+            </svg>
+          </div>
+          <div class="txn-body">
+            <div class="txn-title">Transfer to Adeyemi Bright</div>
+            <div class="txn-meta">
+              <span>Access Bank</span>
+              <span class="dot" aria-hidden="true">·</span>
+              <span class="ref">NIP/202504251203/TRF-0099</span>
+            </div>
+          </div>
+          <div>
+            <div class="txn-amount">- ₦50,000.00</div>
+            <div class="txn-amount-sub">12:03 PM</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- THIS MONTH -->
+      <div class="section-head">
+        <div class="month-title-group">
+          <div class="section-title">This Month for <span class="month-title-nuban">5112 600 042</span></div>
+          <div class="section-sub">April 2026</div>
+        </div>
+        <button
+          class="month-refresh"
+          type="button"
+          [class.spinning]="refreshSpinning()"
+          aria-label="Refresh month totals"
+          (click)="refreshMonth()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/>
+            <path d="M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+        </button>
+      </div>
+
+      @if (!monthIsEmpty()) {
+        <div class="month-card">
+          <!-- Money In / Out -->
+          <div class="month-stats">
+            <div class="month-stat">
+              <div class="month-stat-head">
+                <div class="month-stat-icon in" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="17 14 12 9 7 14"/><line x1="12" y1="20" x2="12" y2="9"/>
+                  </svg>
+                </div>
+                <span class="month-stat-label">Money In</span>
+              </div>
+              <div class="month-stat-value">
+                <span class="currency" aria-hidden="true">₦</span>850,000<span class="kobo">.00</span>
+              </div>
+              <div class="month-stat-count">3 credits this month</div>
+            </div>
+            <div class="month-stat">
+              <div class="month-stat-head">
+                <div class="month-stat-icon out" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="4" x2="12" y2="15"/>
+                    <polyline points="17 10 12 15 7 10"/>
+                  </svg>
+                </div>
+                <span class="month-stat-label">Money Out</span>
+              </div>
+              <div class="month-stat-value">
+                <span class="currency" aria-hidden="true">₦</span>238,500<span class="kobo">.00</span>
+              </div>
+              <div class="month-stat-count">42 debits this month</div>
+            </div>
+          </div>
+
+          <!-- Net flow -->
+          <div class="month-net">
+            <span class="month-net-label">Net This Month</span>
+            <span class="month-net-value">+ ₦611,500.00</span>
+          </div>
+
+          <!-- As-at -->
+          <div class="month-asat">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span>As at yesterday</span>
+            <span
+              class="month-info"
+              tabindex="0"
+              [vmbTooltip]="'Spending figures are updated at the end of each business day. Today\'s transactions will appear here tomorrow.'"
+              aria-label="Why is this delayed?">
+              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="17" x2="12" y2="11"/>
+                <line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+            </span>
+          </div>
+
+          <!-- Breakdown -->
+          <div class="month-breakdown-label">
+            <span class="label">Money Out · By Category</span>
+            <span class="label-meta">
+              vs March
+              <span class="month-delta">&#8593; 12%</span>
+            </span>
+          </div>
+
+          <div class="month-bar" role="img" aria-label="Spending breakdown: 53% transfers, 27% bills, 20% cards">
+            <div class="month-seg" style="flex: 53; background: var(--red)"></div>
+            <div class="month-seg" style="flex: 27; background: var(--gold)"></div>
+            <div class="month-seg" style="flex: 20; background: var(--blue)"></div>
+          </div>
+
+          <div class="month-legend" role="list">
+            <div class="month-row" role="listitem">
+              <span class="month-dot" style="background: var(--red)" aria-hidden="true"></span>
+              <span class="month-name">Transfers</span>
+              <span class="month-value">₦126,400</span>
+            </div>
+            <div class="month-row" role="listitem">
+              <span class="month-dot" style="background: var(--gold)" aria-hidden="true"></span>
+              <span class="month-name">Bills Payment</span>
+              <span class="month-value">₦64,400</span>
+            </div>
+            <div class="month-row" role="listitem">
+              <span class="month-dot" style="background: var(--blue)" aria-hidden="true"></span>
+              <span class="month-name">Card Transactions</span>
+              <span class="month-value">₦47,700</span>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="month-card month-empty">
+          <div class="month-empty-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18"/>
+              <path d="M7 14l4-4 4 4 5-5" stroke-dasharray="2 3"/>
+            </svg>
+          </div>
+          <div class="month-empty-title">No spend yet <em>this month</em></div>
+          <div class="month-empty-text">
+            Once you make a transfer, pay a bill, or use your card, your April breakdown will appear here.
+          </div>
+          <a class="month-empty-cta" href="#">
+            Make your first transfer
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </a>
+        </div>
+      }
+
+    </div>
+
+    <!-- ===== RIGHT COLUMN ===== -->
+    <aside class="side-panel">
+
+      <!-- PROMO CARD -->
+      <div class="promo-card">
+        <div class="promo-eyebrow">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.77 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          New
+        </div>
+        <div class="promo-title">Earn up to <em>15% p.a.</em> on Fixed Deposits</div>
+        <div class="promo-sub">Lock in premium rates for 90, 180, or 365 days. Your money grows while you go about your day.</div>
+        <a href="#" class="promo-btn">
+          Open Deposit
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- UPGRADE CARD -->
+      <div class="upgrade-card">
+        <div class="upgrade-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l10 5v5c0 5.5-3.8 10.7-10 12-6.2-1.3-10-6.5-10-12V7l10-5z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+        </div>
+        <div class="upgrade-tier-pill">Current: Tier 3</div>
+        <div class="upgrade-title">Upgrade to <em>enjoy more</em></div>
+        <div class="upgrade-sub">Unlock higher daily transfer limits, premium card benefits, and exclusive fixed deposit rates reserved for our top-tier customers.</div>
+        <button class="upgrade-btn" type="button" (click)="openUpgrade()">
+          Upgrade My Account
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </div>
+
+    </aside>
+
+  </div>
+</div>
+

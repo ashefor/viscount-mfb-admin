@@ -57,6 +57,11 @@ export class AppInputComponent implements ControlValueAccessor {
   showPasswordStrength = input(false, { transform: booleanAttribute });
   value = input<string>('');
 
+  variant = input<'light' | 'dark'>('light');
+  size = input<'sm' | 'md' | 'lg'>('md');
+
+  protected readonly isDark = computed(() => this.variant() === 'dark');
+
   protected readonly internalValue = linkedSignal(() => this.value());
   protected readonly showPassword = signal<boolean>(false);
   protected readonly isTouched = signal<boolean>(false);

@@ -2,6 +2,17 @@
 
 @use "tailwindcss";
 @use "@angular/cdk/overlay-prebuilt.css";
+@use './styles/app-button' as *;
+@use './styles/sidebar' as *;
+@use './styles/top-nav' as *;
+@use './styles/modal' as *;
+@use './styles/switch-account-modal' as *;
+@use './styles/upgrade-modal' as *;
+@use './styles/dashboard' as *;
+@use './styles/page-header' as *;
+@use './styles/tabs' as *;
+@use './styles/pagination' as *;
+@use './styles/users' as *;
 
 
 :root {
@@ -20,11 +31,23 @@
     --green: #22C55E;
     --green-soft: #4ade80;
 
-    --ink: #1A1F36;
-    --ink-dim: rgba(26, 31, 54, 0.62);
-    --ink-faint: rgba(26, 31, 54, 0.4);
-    --line: rgba(26, 31, 54, 0.08);
-    --line-2: rgba(26, 31, 54, 0.04);
+    --ink: #F4F5F9;
+    --ink-dim: rgba(244, 245, 249, 0.62);
+    --ink-faint: rgba(244, 245, 249, 0.38);
+    --muted: rgba(255, 255, 255, 0.6);
+    --muted-2: rgba(255, 255, 255, 0.4);
+    --line: rgba(255, 255, 255, 0.1);
+    --line-2: rgba(255, 255, 255, 0.06);
+    --hairline: rgba(244, 245, 249, 0.10);
+
+     --auth-ink: #1A1F36;
+    --auth-ink-dim: rgba(26, 31, 54, 0.62);
+    --auth-ink-faint: rgba(26, 31, 54, 0.4);
+    --auth-line: rgba(26, 31, 54, 0.08);
+    --auth-line-2: rgba(26, 31, 54, 0.04);
+
+    --purple: #8B5CF6;
+    --blue: #3B82F6;
 
     --serif: 'Gentium Book Plus', 'Georgia', serif;
     --ui: 'Fustat', 'Inter', sans-serif;
@@ -98,7 +121,7 @@ body::before {
   font-family: var(--serif);
   font-size: 36px;
   font-weight: 400;
-  color: var(--ink);
+  color: var(--auth-ink);
   line-height: 1.1;
   letter-spacing: -0.02em;
   margin-bottom: 10px;
@@ -112,13 +135,13 @@ body::before {
 .activate-user-form-subtitle {
   font-family: var(--body);
   font-size: 14.5px;
-  color: var(--ink-dim);
+  color: var(--auth-ink-dim);
   line-height: 1.55;
   margin-bottom: 32px;
 }
 
 .activate-user-form-subtitle strong {
-  color: var(--ink);
+  color: var(--auth-ink);
   font-weight: 600;
 }
 
@@ -167,7 +190,7 @@ body::before {
     0 40px 80px -20px rgba(0, 0, 0, 0.6),
     0 20px 40px -20px rgba(237, 28, 36, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 1);
-  color: var(--ink);
+  color: var(--auth-ink);
 }
 
 .auth-form-card::before {
@@ -288,7 +311,7 @@ body::before {
 .error-banner-text {
   font-family: var(--body);
   font-size: 12.5px;
-  color: var(--ink);
+  color: var(--auth-ink);
   line-height: 1.55;
 }
 
@@ -390,4 +413,34 @@ display: flex;
   100% {
     transform: rotate(360deg);
   }
+}
+
+/* ===== CDK MODAL BACKDROP ===== */
+.vmb-modal-backdrop {
+  background: rgba(5, 9, 26, 0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.vmb-modal-panel {
+  width: calc(100vw - 48px);
+  max-width: 540px;
+  animation: modalEnter 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.vmb-modal-panel-wide {
+  width: calc(100vw - 48px);
+  max-width: 640px;
+  animation: modalEnter 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }

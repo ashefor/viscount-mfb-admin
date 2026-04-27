@@ -1,0 +1,202 @@
+<div class="content">
+  <!-- Back navigation -->
+  <a routerLink="/users" class="back-btn" aria-label="Back to User Management">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="19" y1="12" x2="5" y2="12"/>
+      <polyline points="12 19 5 12 12 5"/>
+    </svg>
+    Back to Users
+  </a>
+
+  <!-- Page head -->
+  <div class="page-head">
+    <div class="page-head-left">
+      <vmb-page-eyebrow label="New User" />
+      <h1 class="page-title">Create <em>user</em></h1>
+      <p class="page-sub">Add a new team member and assign them a role to define their permissions within the platform.</p>
+    </div>
+  </div>
+
+  @if (isSuccess()) {
+    <!-- Success screen -->
+    <div class="card">
+      <div class="success-card">
+        <div class="success-icon" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <div class="success-eyebrow">User Created</div>
+        <h2 class="success-title">Welcome, <em>aboard</em></h2>
+        <p class="success-text">
+          The user has been successfully added and is pending approval from another Approver before they can access the platform.
+        </p>
+
+        <div class="success-summary" role="list" aria-label="New user details">
+          <div class="summary-rows">
+            <div class="summary-row" role="listitem">
+              <span class="summary-row-label">Email</span>
+              <span class="summary-row-value">{{ successData()!.email }}</span>
+            </div>
+            <div class="summary-row" role="listitem">
+              <span class="summary-row-label">Role</span>
+              <span class="summary-row-value">{{ successData()!.role }}</span>
+            </div>
+            <div class="summary-row" role="listitem">
+              <span class="summary-row-label">BVN</span>
+              <span class="summary-row-value mono">{{ successData()!.bvn }}</span>
+            </div>
+            <div class="summary-row" role="listitem">
+              <span class="summary-row-label">Status</span>
+              <span class="summary-row-value" style="color: var(--gold-soft)">Pending Approval</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="success-actions">
+          <app-button label="Create Another" theme="primary" fill="outline" size="medium" (clicked)="resetAndCreateAnother()" />
+          <app-button label="Back to Users" theme="secondary" fill="block" size="medium" (clicked)="goBack()" />
+        </div>
+      </div>
+    </div>
+  } @else {
+    <!-- Create form -->
+    <div class="create-grid">
+      <!-- Left: form -->
+      <div class="card" [formGroup]="form">
+        <div class="card-title">Contact Information</div>
+
+        <div class="field">
+          <app-input
+            label="Email Address"
+            type="email"
+            placeholder="user@company.ng"
+            variant="dark"
+            formControlName="email" />
+        </div>
+
+        <div class="field field-row">
+          <div>
+            <app-input
+              label="BVN"
+              type="text"
+              placeholder="00000000000"
+              variant="dark"
+              formControlName="bvn" />
+          </div>
+          <div>
+            <app-input
+              label="Phone Number"
+              type="tel"
+              placeholder="+234 000 000 0000"
+              variant="dark"
+              formControlName="phone" />
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-top: 28px;">User Role</div>
+
+        <div class="user-types" role="radiogroup" aria-label="Select user role">
+          @for (type of userTypes; track type.id) {
+            <div
+              class="user-type"
+              [class.active]="selectedUserType() === type.id"
+              role="radio"
+              [attr.aria-checked]="selectedUserType() === type.id"
+              tabindex="0"
+              (click)="selectType(type.id)"
+              (keydown.space)="selectType(type.id)"
+              (keydown.enter)="selectType(type.id)">
+              <div class="user-type-radio" aria-hidden="true"></div>
+              <div class="user-type-body">
+                <div class="user-type-head">
+                  <span class="user-type-label">{{ type.label }}</span>
+                  <span class="user-type-tag" [class]="type.tagVariant">{{ type.tag }}</span>
+                </div>
+                <p class="user-type-desc">{{ type.desc }}</p>
+                <div class="user-type-perms">
+                  @for (perm of type.perms; track perm) {
+                    <div class="user-type-perm">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                      {{ perm }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="actions-row">
+          <app-button
+            label="Cancel"
+            theme="primary"
+            fill="outline"
+            size="medium"
+            [isNavigation]="true"
+            styleClass="btn-grow"
+            (clicked)="goBack()" />
+          <app-button
+            label="Create User"
+            theme="secondary"
+            fill="block"
+            size="medium"
+            [disabled]="!isFormValid()"
+            [loading]="isSubmitting()"
+            styleClass="btn-grow"
+            (clicked)="submitForm()" />
+        </div>
+      </div>
+
+      <!-- Right: summary card -->
+      <div class="summary-card" aria-label="User summary preview">
+        <div class="summary-title">User Preview</div>
+
+        <div class="summary-rows">
+          <div class="summary-row">
+            <span class="summary-row-label">Email</span>
+              <span class="summary-row-value" [class.placeholder]="!formValues().email">
+              {{ formValues().email || 'Not entered yet' }}
+            </span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row-label">BVN</span>
+              <span class="summary-row-value mono" [class.placeholder]="!formValues().bvn">
+              {{ formValues().bvn || 'Not entered yet' }}
+            </span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row-label">Phone</span>
+              <span class="summary-row-value mono" [class.placeholder]="!formValues().phone">
+              {{ formValues().phone || 'Not entered yet' }}
+            </span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row-label">Role</span>
+            <span class="summary-row-value" [class.placeholder]="!selectedUserType()">
+              {{ selectedTypeLabel() || 'Not selected yet' }}
+            </span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row-label">Status</span>
+            <span class="summary-row-value" style="color: var(--gold-soft)">Pending Approval</span>
+          </div>
+        </div>
+
+        <div class="approval-notice" role="note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <div class="approval-notice-text">
+            <strong>Requires Approval</strong>
+            New users must be approved by another Approver before they can access the platform.
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

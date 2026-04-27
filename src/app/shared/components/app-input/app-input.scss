@@ -7,14 +7,14 @@
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--auth-ink);
   margin-bottom: 10px;
 }
 
 .field-hint {
   font-family: var(--ui);
   font-size: 10px;
-  color: var(--ink-faint);
+  color: var(--auth-ink-faint);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-weight: 600;
@@ -30,7 +30,7 @@
   font-family: var(--body);
   font-size: 14.5px;
   font-weight: 500;
-  color: var(--ink);
+  color: var(--auth-ink);
   background: var(--white);
   border: 1.5px solid rgba(26, 31, 54, 0.15);
   border-radius: 8px;
@@ -55,7 +55,7 @@
 
 .input:disabled {
   background: rgba(26, 31, 54, 0.03);
-  color: var(--ink);
+  color: var(--auth-ink);
   cursor: not-allowed;
   font-family: var(--ui);
   font-weight: 700;
@@ -76,7 +76,7 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--ink-faint);
+  color: var(--auth-ink-faint);
   transition: color 0.2s;
   display: grid;
   place-items: center;
@@ -101,7 +101,7 @@ button.input-icon {
 }
 
 button.input-icon:hover {
-  color: var(--ink);
+  color: var(--auth-ink);
 }
 
 .input-icon.locked {
@@ -146,7 +146,7 @@ button.input-icon:hover {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   margin-top: 6px;
-  color: var(--ink-faint);
+  color: var(--auth-ink-faint);
 }
 
 .strength-label.weak {
@@ -159,4 +159,41 @@ button.input-icon:hover {
 
 .strength-label.strong {
   color: #16a34a;
+}
+
+/* ===== DARK VARIANT ===== */
+.input.variant-dark {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--line);
+  color: var(--white);
+
+  &::placeholder {
+    color: var(--auth-ink-faint);
+    font-weight: 400;
+  }
+
+  &:focus {
+    border-color: rgba(237, 28, 36, 0.5);
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: 0 0 0 3px rgba(237, 28, 36, 0.1);
+  }
+
+  &:hover:not(:focus):not(:disabled) {
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+}
+
+.dark-label {
+  color: var(--auth-ink-dim);
+}
+
+/* ===== SIZES ===== */
+.input.input-sm {
+  padding: 9px 12px;
+  font-size: 13px;
+}
+
+.input.input-lg {
+  padding: 17px 18px;
+  font-size: 15px;
 }

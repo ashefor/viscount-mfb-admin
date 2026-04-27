@@ -1,0 +1,94 @@
+<nav class="sidebar" aria-label="Main navigation">
+
+  <div class="sb-brand">
+    <div class="sb-logo">
+      <img ngSrc="images/logo.png" width="40" height="40" alt="Viscount MFB logo" priority />
+    </div>
+    <div>
+      <div class="sb-brand-text">Viscount</div>
+      <span class="sb-brand-sub">MFB · Abuja</span>
+    </div>
+  </div>
+
+  <div class="sb-nav">
+
+    <div class="sb-nav-label">Banking</div>
+
+    <a class="sb-item" routerLink="/dashboard" [class.active]="activeRoute().includes('/dashboard')" aria-current="activeRoute().includes('/dashboard') ? 'page' : null">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+
+    <a class="sb-item" routerLink="/accounts" [class.active]="activeRoute().includes('/accounts')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/></svg>
+      Accounts
+    </a>
+
+    <a class="sb-item" routerLink="/transfers" [class.active]="activeRoute().includes('/transfers')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="8" x2="21" y2="8"/><polyline points="11 4 7 8 11 12"/><line x1="17" y1="16" x2="3" y2="16"/><polyline points="13 12 17 16 13 20"/></svg>
+      Transfers
+    </a>
+
+    <a class="sb-item" routerLink="/bills" [class.active]="activeRoute().includes('/bills')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+      Bills
+    </a>
+
+    <a class="sb-item" routerLink="/cards" [class.active]="activeRoute().includes('/cards')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      Cards
+    </a>
+
+    <a class="sb-item" routerLink="/statements" [class.active]="activeRoute().includes('/statements')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Statements
+    </a>
+
+    <div class="sb-nav-label">Grow</div>
+
+    <a class="sb-item" routerLink="/savings" [class.active]="activeRoute().includes('/savings')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      Savings Targets
+    </a>
+
+    <a class="sb-item" routerLink="/fixed-deposits" [class.active]="activeRoute().includes('/fixed-deposits')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Fixed Deposits
+    </a>
+
+    <a class="sb-item" routerLink="/loans" [class.active]="activeRoute().includes('/loans')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Loans
+      <span class="badge-count" aria-label="2 loan offers">2</span>
+    </a>
+
+    <div class="sb-nav-label">Account</div>
+
+    <a class="sb-item" routerLink="/beneficiaries" [class.active]="activeRoute().includes('/beneficiaries')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Beneficiaries
+    </a>
+
+    <a class="sb-item" routerLink="/settings" [class.active]="activeRoute().includes('/settings')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </a>
+
+    <a class="sb-item" routerLink="/help" [class.active]="activeRoute().includes('/help')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Help &amp; Support
+    </a>
+
+  </div>
+
+  <div class="sb-footer">
+    <div class="sb-user" role="button" tabindex="0" aria-label="Account menu">
+      <div class="sb-user-avatar" aria-hidden="true">OP</div>
+      <div class="sb-user-info">
+        <div class="sb-user-name">Olorunfemi Peters</div>
+        <div class="sb-user-tier">Tier 3 · Verified</div>
+      </div>
+    </div>
+  </div>
+
+</nav>

@@ -1,0 +1,57 @@
+<vmb-modal
+  eyebrow="Your Accounts"
+  title="Switch <em>account</em>"
+  (closeRequested)="close()">
+
+  @for (account of accounts; track account.id) {
+    <div
+      class="acct-item"
+      [class.selected]="selectedId() === account.id"
+      [class.locked]="account.locked"
+      (click)="selectAccount(account.id, account.locked)"
+      [attr.tabindex]="account.locked ? -1 : 0"
+      (keydown.enter)="selectAccount(account.id, account.locked)"
+      [attr.aria-disabled]="account.locked ? 'true' : null"
+      role="button">
+      <div class="acct-icon" [class]="'acct-icon ' + account.iconType">
+        @switch (account.iconType) {
+          @case ('savings') {
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/></svg>
+          }
+          @case ('current') {
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6"/><path d="M23 11h-6"/></svg>
+          }
+          @case ('target') {
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          }
+          @case ('fixed') {
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          }
+        }
+      </div>
+
+      <div class="acct-body">
+        <div class="acct-name">
+          {{ account.name }}
+          @if (selectedId() === account.id) {
+            <span class="acct-tag selected">Selected</span>
+          } @else if (account.tag) {
+            <span class="acct-tag" [class]="'acct-tag ' + account.tag.type">{{ account.tag.label }}</span>
+          }
+        </div>
+        <div class="acct-sub">{{ account.sub }}</div>
+      </div>
+
+      <div class="acct-right">
+        <div class="acct-balance">{{ account.balance }}</div>
+        <div class="acct-balance-sub">{{ account.balanceSub }}</div>
+      </div>
+    </div>
+  }
+
+  <button class="acct-new" type="button">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Open a new account
+  </button>
+
+</vmb-modal>

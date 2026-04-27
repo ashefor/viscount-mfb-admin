@@ -1,20 +1,39 @@
-<button class="btn" [class.btn-block]="fill() === 'block'" [class.btn-outline]="fill() === 'outline'"
-  [class.btn-clear]="fill() === 'clear'" [class.theme-primary]="theme() === 'primary'"
-  [class.theme-secondary]="theme() === 'secondary'" [type]="type()" [disabled]="disabled() || loading()"
+<button
+  class="btn"
+  [class.btn-block]="fill() === 'block'"
+  [class.btn-outline]="fill() === 'outline'"
+  [class.btn-clear]="fill() === 'clear'"
+  [class.theme-primary]="theme() === 'primary'"
+  [class.theme-secondary]="theme() === 'secondary'"
+  [class.theme-gold]="theme() === 'gold'"
+  [class.theme-white]="theme() === 'white'"
+  [class.btn-sm]="size() === 'small'"
+  [class.btn-lg]="size() === 'large'"
+  [type]="type()"
+  [disabled]="disabled() || loading()"
   (click)="onClick()">
+
   @if (loading()) {
-  <svg class="spinner" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="10" opacity="0.3" />
-    <path d="M12 2a10 10 0 0 1 10 10" />
-  </svg>
+    <svg class="spinner" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" opacity="0.3" />
+      <path d="M12 2a10 10 0 0 1 10 10" />
+    </svg>
   }
+
+  @if (!loading() && showIcon() && iconPosition() === 'before') {
+    <ng-content select="[icon]" />
+  }
+
   <span>{{ label() }}</span>
-  @if (!loading() && showIcon()) {
-  <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <line x1="5" y1="12" x2="19" y2="12" />
-    <polyline points="12 5 19 12 12 19" />
-  </svg>
+
+  @if (!loading() && isNavigation()) {
+    <svg class="nav-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="5" y1="12" x2="19" y2="12" />
+      <polyline points="12 5 19 12 12 19" />
+    </svg>
+  } @else if (!loading() && showIcon() && iconPosition() === 'after') {
+    <ng-content select="[icon]" />
   }
 </button>
