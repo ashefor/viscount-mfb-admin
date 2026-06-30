@@ -1,45 +1,59 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { map } from 'rxjs';
+import { take } from 'rxjs';
 import { BreadcrumbService } from '@core/services/breadcrumb.service';
 import { AppButtonComponent } from '@shared/components/app-button/app-button';
+import { ModalService } from '@shared/components/modal/modal-service';
 import { PageEyebrowComponent } from '@shared/components/page-eyebrow/page-eyebrow';
 import { TabComponent } from '@shared/components/tabs/tab';
 import { TabsComponent } from '@shared/components/tabs/tabs';
+import {
+  DeveloperWebhookModalComponent,
+  DeveloperWebhookModalResult,
+} from './developer-webhook-modal';
 
 type DeveloperTab = 'keys' | 'webhooks' | 'wh-history' | 'req-history';
 type Environment = 'live' | 'sandbox';
+type LogStatus = 'success' | 'failed' | 'pending';
 
 interface Webhook {
   id: string;
   url: string;
   events: readonly string[];
-  status: 'active' | 'paused';
+  status: 'active' | 'failing';
+  secretTail: string;
+  failureNote?: string;
 }
 
 interface LogRow {
   id: string;
   type: 'Webhook Delivery' | 'API Request';
-  status: 'success' | 'failed';
+  status: LogStatus;
   title: string;
   detail: string;
   time: string;
+  endpoint: string;
+  statusLabel: string;
+  responseTime: string;
+  method?: 'GET' | 'POST';
 }
 
-interface WebhookForm {
-  url: FormControl<string>;
-  accountCredits: FormControl<boolean>;
-  transfers: FormControl<boolean>;
-  billPayments: FormControl<boolean>;
+interface IpAddress {
+  id: string;
+  address: string;
+  label: string;
+}
+
+interface EventReference {
+  name: string;
+  description: string;
 }
 
 @Component({
   selector: 'vmb-developers',
-  imports: [CdkTrapFocus, ReactiveFormsModule, AppButtonComponent, PageEyebrowComponent, TabsComponent, TabComponent],
+  imports: [CdkTrapFocus, AppButtonComponent, PageEyebrowComponent, TabsComponent, TabComponent],
   templateUrl: './developers.html',
-  styleUrl: './developers.scss',
+  styleUrls: ['./developers.scss', './developers-ip.scss', './developers-webhooks.scss', './developers-logs.scss', './developers-overlays.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:keydown.escape)': 'closeOverlays()',
@@ -47,6 +61,7 @@ interface WebhookForm {
 })
 export class DevelopersComponent implements OnInit, OnDestroy {
   private readonly breadcrumbs = inject(BreadcrumbService);
+  private readonly modalService = inject(ModalService);
 
   protected readonly tab = signal<DeveloperTab>('keys');
   protected readonly environment = signal<Environment>('live');
@@ -62,36 +77,57 @@ export class DevelopersComponent implements OnInit, OnDestroy {
     },
   });
   protected readonly webhooks = signal<readonly Webhook[]>([
-    { id: 'wh_001', url: 'https://api.oxygen.ng/webhooks/viscount', events: ['account.credit', 'transfer.completed'], status: 'active' },
-    { id: 'wh_002', url: 'https://ops.oxygen.ng/banking/events', events: ['bill.payment'], status: 'paused' },
+    { id: 'wh_001', url: 'https://api.viscount-merchant.com/webhooks/viscount', events: ['payment.received', 'payment.failed', 'account.updated', 'statement.generated'], status: 'active', secretTail: 'aY2e' },
+    { id: 'wh_002', url: 'https://backup.viscount-merchant.com/hooks/notifications', events: ['payment.received', 'direct_debit.executed'], status: 'failing', secretTail: '9Kp1', failureNote: '14 failed attempts since yesterday' },
   ]);
+  protected readonly ipAddresses = signal<readonly IpAddress[]>([
+    { id: 'ip_1', address: '102.165.87.122', label: 'Production · AWS Lagos · Added 12 Mar 2026' },
+    { id: 'ip_2', address: '102.165.87.123', label: 'Staging · AWS Lagos · Added 12 Mar 2026' },
+    { id: 'ip_3', address: '41.184.231.8', label: 'Office · Wuse 2, Abuja · Added 28 Feb 2026' },
+  ]);
+  protected readonly events: readonly EventReference[] = [
+    { name: 'payment.received', description: 'Inbound transfer credited to a virtual account' },
+    { name: 'payment.failed', description: 'Inbound transfer failed or was rejected' },
+    { name: 'transfer.successful', description: 'Outbound transfer completed successfully' },
+    { name: 'transfer.reversed', description: 'Outbound transfer was reversed' },
+    { name: 'direct_debit.executed', description: 'Direct debit mandate charged successfully' },
+    { name: 'direct_debit.failed', description: 'Direct debit execution failed' },
+    { name: 'account.updated', description: 'Virtual account status or metadata changed' },
+    { name: 'statement.generated', description: 'Monthly statement ready for download' },
+  ];
   protected readonly logs = signal<readonly LogRow[]>([
-    { id: 'evt_9f21', type: 'Webhook Delivery', status: 'success', title: 'account.credit', detail: 'Delivered in 284ms', time: '25 Apr 2026 · 10:21' },
-    { id: 'evt_9f20', type: 'Webhook Delivery', status: 'failed', title: 'transfer.completed', detail: 'Endpoint returned 401', time: '25 Apr 2026 · 09:44' },
-    { id: 'req_4421', type: 'API Request', status: 'success', title: 'GET /accounts', detail: '200 OK · 93ms', time: '25 Apr 2026 · 08:12' },
+    { id: 'evt_8f7a2c3d1e4b', type: 'Webhook Delivery', status: 'success', statusLabel: '200 OK', title: 'payment.received', detail: '1st attempt', endpoint: '/webhooks/viscount', responseTime: '184ms', time: '2 min ago' },
+    { id: 'evt_7d6c5b4a3f2e', type: 'Webhook Delivery', status: 'failed', statusLabel: '500 ERR', title: 'payment.failed', detail: 'Attempt 3 · Retrying in 45s', endpoint: '/hooks/notifications', responseTime: 'timeout', time: '8 min ago' },
+    { id: 'evt_4e3f8b1a6c5d', type: 'Webhook Delivery', status: 'success', statusLabel: '200 OK', title: 'direct_debit.executed', detail: '1st attempt', endpoint: '/webhooks/viscount', responseTime: '412ms', time: '12 min ago' },
+    { id: 'evt_0a9b8c7d6e5f', type: 'Webhook Delivery', status: 'pending', statusLabel: 'Pending', title: 'payment.received', detail: 'Queued for retry', endpoint: '/hooks/notifications', responseTime: '—', time: '15 min ago' },
+    { id: 'req_9a8b7c6d5e4f3', type: 'API Request', status: 'success', statusLabel: '201', title: '/v1/virtual-accounts', detail: 'Create static account', endpoint: '/v1/virtual-accounts', responseTime: '142ms', time: '1 min ago', method: 'POST' },
+    { id: 'req_1f2e3d4c5b6a7', type: 'API Request', status: 'success', statusLabel: '200', title: '/v1/transfers', detail: 'Single transfer', endpoint: '/v1/transfers', responseTime: '289ms', time: '3 min ago', method: 'POST' },
+    { id: 'req_7g8h9i0j1k2l3', type: 'API Request', status: 'failed', statusLabel: '422', title: '/v1/direct-debits/mandates', detail: 'Create recurring mandate', endpoint: '/v1/direct-debits/mandates', responseTime: '42ms', time: '8 min ago', method: 'POST' },
+    { id: 'req_2m3n4o5p6q7r8', type: 'API Request', status: 'success', statusLabel: '200', title: '/v1/transactions/TXN_8821', detail: 'Fetch transaction', endpoint: '/v1/transactions/TXN_8821', responseTime: '67ms', time: '12 min ago', method: 'GET' },
   ]);
   protected readonly selectedLog = signal<LogRow | null>(null);
-  protected readonly webhookDialogOpen = signal(false);
   protected readonly toast = signal('');
-  protected readonly webhookForm = new FormGroup<WebhookForm>({
-    url: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^https:\/\/.+/)] }),
-    accountCredits: new FormControl(true, { nonNullable: true }),
-    transfers: new FormControl(true, { nonNullable: true }),
-    billPayments: new FormControl(false, { nonNullable: true }),
-  });
-  private readonly webhookFormValue = toSignal(this.webhookForm.valueChanges.pipe(map(() => this.webhookForm.getRawValue())), {
-    initialValue: this.webhookForm.getRawValue(),
-  });
   protected readonly currentKeys = computed(() => this.keys()[this.environment()]);
   protected readonly displayedSecret = computed(() => this.secretRevealed() ? this.currentKeys().secret : '•••• •••• •••• •••• •••• •••• •••• ••••');
   protected readonly visibleLogs = computed(() => {
     if (this.tab() === 'req-history') return this.logs().filter((log) => log.type === 'API Request');
     return this.logs().filter((log) => log.type === 'Webhook Delivery');
   });
-  protected readonly canSaveWebhook = computed(() => {
-    const value = this.webhookFormValue();
-    return this.webhookForm.valid && (value.accountCredits || value.transfers || value.billPayments);
+  protected readonly webhookStats = computed(() => {
+    const rows = this.logs().filter((log) => log.type === 'Webhook Delivery');
+    return {
+      total: 1284,
+      delivered: rows.filter((log) => log.status === 'success').length,
+      failed: rows.filter((log) => log.status === 'failed').length,
+      pending: rows.filter((log) => log.status === 'pending').length,
+    };
   });
+  protected readonly requestStats = computed(() => ({
+    total: '8,421',
+    ok: '8,289',
+    client: 118,
+    server: 14,
+  }));
 
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -133,29 +169,37 @@ export class DevelopersComponent implements OnInit, OnDestroy {
   }
 
   protected openWebhookDialog(): void {
-    this.webhookDialogOpen.set(true);
+    const modalRef = this.modalService.open(
+      DeveloperWebhookModalComponent,
+      undefined,
+      { maxWidth: '520px', maxHeight: '85vh' },
+    );
+    modalRef.afterClosed().pipe(take(1)).subscribe((result: unknown) => {
+      if (!this.isWebhookModalResult(result)) return;
+      this.addWebhook(result);
+    });
   }
 
   protected closeOverlays(): void {
-    this.webhookDialogOpen.set(false);
     this.selectedLog.set(null);
   }
 
-  protected saveWebhook(): void {
-    if (!this.canSaveWebhook()) return;
-    const value = this.webhookFormValue();
-    const events = [
-      value.accountCredits ? 'account.credit' : '',
-      value.transfers ? 'transfer.completed' : '',
-      value.billPayments ? 'bill.payment' : '',
-    ].filter(Boolean);
+  private addWebhook(value: DeveloperWebhookModalResult): void {
     this.webhooks.update((items) => [
-      { id: `wh_${Date.now()}`, url: value.url, events, status: 'active' },
+      {
+        id: `wh_${Date.now()}`,
+        url: value.url,
+        events: value.events,
+        status: 'active',
+        secretTail: Math.random().toString(36).slice(2, 6),
+      },
       ...items,
     ]);
-    this.webhookDialogOpen.set(false);
-    this.webhookForm.reset({ url: '', accountCredits: true, transfers: true, billPayments: false });
     this.showToast('Webhook endpoint added');
+  }
+
+  private isWebhookModalResult(value: unknown): value is DeveloperWebhookModalResult {
+    return !!value && typeof value === 'object' && 'url' in value && 'events' in value;
   }
 
   protected removeWebhook(id: string): void {
@@ -163,11 +207,33 @@ export class DevelopersComponent implements OnInit, OnDestroy {
     this.showToast('Webhook removed');
   }
 
+  protected addIp(event: Event): void {
+    const input = event.target instanceof HTMLFormElement
+      ? event.target.elements.namedItem('ipAddress')
+      : null;
+    if (!(input instanceof HTMLInputElement) || !input.value.trim()) return;
+    this.ipAddresses.update((items) => [
+      ...items,
+      { id: `ip_${Date.now()}`, address: input.value.trim(), label: 'Manual · Added just now' },
+    ]);
+    input.value = '';
+    this.showToast('IP address added');
+  }
+
+  protected removeIp(id: string): void {
+    this.ipAddresses.update((items) => items.filter((item) => item.id !== id));
+    this.showToast('IP address removed');
+  }
+
+  protected testWebhook(webhook: Webhook): void {
+    this.showToast(`Test event sent to ${webhook.url}`);
+  }
+
   protected openLog(log: LogRow): void {
     this.selectedLog.set(log);
   }
 
-  private showToast(message: string): void {
+  protected showToast(message: string): void {
     if (this.toastTimer) clearTimeout(this.toastTimer);
     this.toast.set(message);
     this.toastTimer = setTimeout(() => this.toast.set(''), 2400);

@@ -1,0 +1,59 @@
+<section class="modal" role="dialog" aria-modal="true" aria-labelledby="createTicketTitle" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" [formGroup]="form">
+  <header class="modal-head">
+    <div><span>New Support Ticket</span><h2 id="createTicketTitle">How can we <em>help</em>?</h2></div>
+    <button type="button" class="modal-close" (click)="close()" aria-label="Close create ticket">×</button>
+  </header>
+
+  <div class="modal-body">
+    @if (createStep() < 5) {
+      <div class="stepper" aria-label="Ticket creation progress">
+        @for (step of steps; track step) {
+          <span class="stepper-step" [class.active]="createStep() === step" [class.done]="createStep() > step">
+            <span class="step-dot">{{ createStep() > step ? '✓' : step }}</span>
+            <span class="step-label">{{ step === 1 ? 'Issue' : step === 2 ? 'Details' : step === 3 ? 'Attach' : 'Contact' }}</span>
+          </span>
+          @if (step < 4) { <span class="step-line" [class.done]="createStep() > step"></span> }
+        }
+      </div>
+    }
+
+    @if (createStep() === 1) {
+      <label><span>Category</span><select formControlName="category"><option value="">Select a category</option><option value="card">Card Issues</option><option value="transfer">Transfer Failure</option><option value="account">Account Access</option><option value="bill">Bill Payment</option><option value="kyc">KYC / Verification</option><option value="loan">Loan Enquiry</option><option value="direct-debit">Direct Debit</option><option value="developer">Developer / API</option><option value="other">Other</option></select></label>
+      <label><span>Issue Title <em>{{ titleCount() }} / 80</em></span><input type="text" formControlName="title" placeholder="Briefly describe the issue" maxlength="80" /></label>
+      <div class="priority-grid">
+        @for (priority of priorities; track priority) {
+          <button type="button" class="priority-pill" [class.active]="form.controls.priority.value === priority" [class.low]="priority === 'low'" [class.normal]="priority === 'normal'" [class.high]="priority === 'high'" [class.urgent]="priority === 'urgent'" (click)="setPriority(priority)">{{ priority }}</button>
+        }
+      </div>
+    } @else if (createStep() === 2) {
+      <label><span>Description <em>{{ descriptionCount() }} / 1000</em></span><textarea formControlName="description" placeholder="Please describe the issue in detail." maxlength="1000"></textarea></label>
+      <label><span>When did this happen?</span><input type="date" formControlName="incidentDate" /></label>
+    } @else if (createStep() === 3) {
+      <label class="upload-area"><input type="file" multiple (change)="onFiles($event)" /><strong>Drop files here or click to browse</strong><span>Screenshots, receipts, transaction references - PNG, JPG, PDF</span></label>
+      <div class="file-list">@for (file of attachedFiles(); track file) { <span>{{ file }}</span> } @empty { <span>No files attached</span> }</div>
+    } @else if (createStep() === 4) {
+      <label><span>Expected Resolution</span><textarea formControlName="resolution" placeholder="What outcome would resolve this issue?"></textarea></label>
+      <div class="contact-cards">
+        @for (contact of contactModes; track contact) {
+          <button type="button" class="contact-card-radio" [class.selected]="form.controls.contact.value === contact" (click)="setContact(contact)">{{ contact === 'phone' ? 'Phone Call' : contact === 'app' ? 'In-app Only' : 'Email' }}</button>
+        }
+      </div>
+    } @else {
+      <div class="success-state">
+        <div class="success-icon">✓</div>
+        <h2>Ticket <em>submitted</em></h2>
+        <p>Your support ticket has been raised. Our team will get back to you within your tier's SLA window.</p>
+        <div class="restriction-warning">You can raise <strong>up to 3 tickets in 24 hours</strong>. Please use this ticket for follow-up questions related to the same issue.</div>
+      </div>
+    }
+  </div>
+
+  <footer class="modal-foot">
+    @if (createStep() < 5) {
+      <app-button label="Back" theme="neutral" variant="dark" fill="outline" size="medium" [disabled]="createStep() === 1" (clicked)="prevStep()" />
+      <app-button [label]="createStep() === 4 ? 'Submit Ticket' : 'Continue'" theme="secondary" variant="dark" fill="block" size="medium" [disabled]="!canAdvance()" (clicked)="nextStep()" />
+    } @else {
+      <app-button label="Done" theme="secondary" variant="dark" fill="block" size="medium" (clicked)="close()" />
+    }
+  </footer>
+</section>

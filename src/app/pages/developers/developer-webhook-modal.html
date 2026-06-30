@@ -1,0 +1,22 @@
+<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="webhookTitle" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" [formGroup]="form">
+  <header>
+    <div><span>New Webhook</span><h2 id="webhookTitle">Add an <em>endpoint</em></h2></div>
+    <button type="button" class="modal-close" (click)="close()" aria-label="Close webhook dialog">×</button>
+  </header>
+  <div class="dialog-body">
+    <label>
+      <span>Endpoint URL</span>
+      <input type="url" formControlName="url" placeholder="https://example.com/webhooks/viscount" />
+    </label>
+    <fieldset>
+      <legend>Events</legend>
+      <label><input type="checkbox" formControlName="accountCredits" /> Account credits</label>
+      <label><input type="checkbox" formControlName="transfers" /> Transfer completed</label>
+      <label><input type="checkbox" formControlName="billPayments" /> Bill payment</label>
+    </fieldset>
+  </div>
+  <footer>
+    <app-button label="Cancel" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="close()" />
+    <app-button label="Save Webhook" theme="secondary" variant="dark" fill="block" size="medium" [disabled]="!canSave()" (clicked)="save()" />
+  </footer>
+</section>

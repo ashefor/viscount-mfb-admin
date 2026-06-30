@@ -3,104 +3,237 @@
     <div class="page-head-left">
       <vmb-page-eyebrow label="Developers" />
       <h1 class="page-title">Build with <em>Viscount</em></h1>
-      <p class="page-sub">Manage API credentials, webhook endpoints, and integration logs.</p>
+      <p class="page-sub">Your API credentials, webhook endpoints, and a live log of every request. Start in Sandbox to build and test, then switch to Live when you're ready to process real transactions.</p>
+    </div>
+    <div class="env-toggle" role="radiogroup" aria-label="Environment">
+      <button type="button" class="env-btn sandbox" role="radio" [attr.aria-checked]="environment() === 'sandbox'" [class.active]="environment() === 'sandbox'" (click)="setEnvironment('sandbox')"><span class="env-dot"></span>Sandbox</button>
+      <button type="button" class="env-btn live" role="radio" [attr.aria-checked]="environment() === 'live'" [class.active]="environment() === 'live'" (click)="setEnvironment('live')"><span class="env-dot"></span>Live</button>
     </div>
   </div>
 
-  <vmb-tabs defaultActiveTabId="keys" (tabClicked)="setTab($event.tab.id)">
+  <ng-template #webhooksLabel>Webhooks <span class="count">{{ webhooks().length }}</span></ng-template>
+  <vmb-tabs [activeTabId]="tab()" (activeTabIdChange)="setTab($event)">
     <vmb-tab id="keys" label="API Keys" />
-    <vmb-tab id="webhooks" label="Webhooks" />
-    <vmb-tab id="wh-history" label="Webhook History" />
-    <vmb-tab id="req-history" label="Request History" />
+    <vmb-tab id="webhooks" [label]="webhooksLabel" />
+    <vmb-tab id="wh-history" label="Webhook Deliveries" />
+    <vmb-tab id="req-history" label="Request Logs" />
   </vmb-tabs>
 
   @if (tab() === 'keys') {
-    <section class="panel" animate.enter="panel-enter">
-      <div class="env-toggle" role="radiogroup" aria-label="Environment">
-        <button type="button" role="radio" [attr.aria-checked]="environment() === 'live'" [class.active]="environment() === 'live'" (click)="setEnvironment('live')">Live</button>
-        <button type="button" role="radio" [attr.aria-checked]="environment() === 'sandbox'" [class.active]="environment() === 'sandbox'" (click)="setEnvironment('sandbox')">Sandbox</button>
-      </div>
-      <div class="key-row">
-        <span>Client ID</span>
-        <code>{{ currentKeys().clientId }}</code>
-        <button type="button" (click)="copy(currentKeys().clientId)">Copy</button>
-      </div>
-      <div class="key-row">
-        <span>Secret Key</span>
-        <code>{{ displayedSecret() }}</code>
-        <button type="button" (click)="toggleSecret()">{{ secretRevealed() ? 'Hide' : 'Reveal' }}</button>
-        <button type="button" (click)="rotateSecret()">Rotate</button>
-      </div>
+    <section class="view" animate.enter="panel-enter">
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2 class="card-title">API Credentials</h2>
+            <p class="card-sub">Use these credentials to authenticate requests to the Viscount Payment API. Include the Secret Key in the <code>Secret-Key</code> request header.</p>
+          </div>
+          <app-button label="View Docs" theme="neutral" variant="dark" fill="outline" size="small" (clicked)="showToast('Opening API documentation')" />
+        </header>
+
+        <div class="key-row">
+          <div class="key-meta">
+            <strong>Client ID <span class="key-env-tag" [class.live]="environment() === 'live'">{{ environment() }}</span></strong>
+            <span>Use in public contexts</span>
+          </div>
+          <code>{{ currentKeys().clientId }}</code>
+          <button type="button" class="icon-action-btn" (click)="copy(currentKeys().clientId)" aria-label="Copy client ID">⧉</button>
+        </div>
+
+        <div class="key-row">
+          <div class="key-meta">
+            <strong>Secret Key <span class="key-env-tag" [class.live]="environment() === 'live'">{{ environment() }}</span></strong>
+            <span>Server-side only · keep secret</span>
+          </div>
+          <code [class.masked]="!secretRevealed()">{{ displayedSecret() }}</code>
+          <div class="key-actions">
+            <button type="button" class="icon-action-btn" (click)="toggleSecret()" [attr.aria-label]="secretRevealed() ? 'Hide secret key' : 'Reveal secret key'">{{ secretRevealed() ? 'Hide' : 'View' }}</button>
+            <button type="button" class="icon-action-btn" (click)="copy(currentKeys().secret)" aria-label="Copy secret key">⧉</button>
+            <button type="button" class="icon-action-btn" (click)="rotateSecret()" aria-label="Rotate secret key">↻</button>
+          </div>
+        </div>
+
+        <div class="security-note">
+          <span aria-hidden="true">!</span>
+          <p><strong>Security Reminder</strong> Never commit your Secret Key to version control or expose it in client-side code. Rotate immediately if you suspect it has been compromised.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2 class="card-title">IP Whitelist</h2>
+            <p class="card-sub">Viscount rejects any API request from an IP not on this list. Add your production servers and any office static IPs.</p>
+          </div>
+        </header>
+        <div class="ip-list">
+          @for (ip of ipAddresses(); track ip.id) {
+            <div class="ip-row">
+              <span class="ip-icon" aria-hidden="true">▣</span>
+              <div><strong>{{ ip.address }}</strong><span>{{ ip.label }}</span></div>
+              <button type="button" class="text-action danger" (click)="removeIp(ip.id)">Remove</button>
+            </div>
+          }
+        </div>
+        <form class="ip-add-row" (submit)="$event.preventDefault(); addIp($event)">
+          <label class="sr-only" for="ipAddress">IP address</label>
+          <input id="ipAddress" name="ipAddress" type="text" placeholder="e.g. 102.165.87.124" />
+          <button type="submit" class="demo-btn primary">Add IP</button>
+        </form>
+      </article>
     </section>
   } @else if (tab() === 'webhooks') {
-    <section class="panel" animate.enter="panel-enter">
-      <div class="section-head">
-        <h2>Webhook endpoints</h2>
-        <app-button label="Add Webhook" theme="secondary" variant="dark" fill="block" size="medium" (clicked)="openWebhookDialog()" />
-      </div>
-      <div class="webhook-list">
-        @for (webhook of webhooks(); track webhook.id) {
-          <article class="webhook-card">
-            <div>
-              <strong>{{ webhook.url }}</strong>
-              <span>{{ webhook.events.join(', ') }}</span>
-            </div>
-            <span class="status" [class.paused]="webhook.status === 'paused'">{{ webhook.status }}</span>
-            <button type="button" (click)="removeWebhook(webhook.id)">Remove</button>
-          </article>
-        }
-      </div>
+    <section class="view" animate.enter="panel-enter">
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2 class="card-title">Webhook Endpoints</h2>
+            <p class="card-sub">Viscount POSTs event payloads to your registered URLs. Verify the <code>X-Viscount-Signature</code> HMAC header to confirm authenticity.</p>
+          </div>
+          <app-button label="Add Endpoint" theme="secondary" variant="dark" fill="block" size="medium" (clicked)="openWebhookDialog()" />
+        </header>
+
+        <div class="webhook-list">
+          @for (webhook of webhooks(); track webhook.id) {
+            <article class="wh-endpoint">
+              <span class="wh-status-dot" [class.active]="webhook.status === 'active'" [class.failing]="webhook.status === 'failing'" aria-hidden="true"></span>
+              <div class="wh-body">
+                <strong>{{ webhook.url }}</strong>
+                <div class="chip-row">
+                  @for (event of webhook.events; track event) {
+                    <span>{{ event }}</span>
+                  }
+                  @if (webhook.failureNote) {
+                    <em>{{ webhook.failureNote }}</em>
+                  }
+                </div>
+                <div class="wh-secret"><span>Signing Secret</span><code>whsec_•••••••••••••••••••••••••••••••{{ webhook.secretTail }}</code><button type="button" class="icon-action-btn" (click)="copy('whsec_' + webhook.secretTail)">⧉</button></div>
+              </div>
+              <div class="endpoint-actions">
+                <app-button label="Test" theme="neutral" variant="dark" fill="outline" size="small" (clicked)="testWebhook(webhook)" />
+                <app-button label="Edit" theme="neutral" variant="dark" fill="outline" size="small" (clicked)="openWebhookDialog()" />
+                <button type="button" class="icon-action-btn danger" (click)="removeWebhook(webhook.id)" aria-label="Delete webhook">×</button>
+              </div>
+            </article>
+          }
+        </div>
+      </article>
+
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2 class="card-title">Supported Events</h2>
+            <p class="card-sub">Every event Viscount can fire. Reference this list when configuring new endpoints.</p>
+          </div>
+        </header>
+        <div class="event-grid">
+          @for (event of events; track event.name) {
+            <div class="event-card"><code>{{ event.name }}</code><span>{{ event.description }}</span></div>
+          }
+        </div>
+      </article>
     </section>
   } @else {
-    <section class="panel" animate.enter="panel-enter">
-      <h2>{{ tab() === 'req-history' ? 'API request history' : 'Webhook delivery history' }}</h2>
-      <div class="log-list">
-        @for (log of visibleLogs(); track log.id) {
-          <button type="button" class="log-row" (click)="openLog(log)">
-            <span><strong>{{ log.title }}</strong><small>{{ log.id }} · {{ log.detail }}</small></span>
-            <span class="status" [class.failed]="log.status === 'failed'">{{ log.status }}</span>
-            <span>{{ log.time }}</span>
-          </button>
+    <section class="view" animate.enter="panel-enter">
+      <div class="stats-grid">
+        @if (tab() === 'wh-history') {
+          <div class="stat"><span>Last 24h · Total</span><strong>{{ webhookStats().total }}</strong><small>All webhook deliveries</small></div>
+          <div class="stat"><span>Delivered</span><strong>{{ webhookStats().delivered }}</strong><small class="success">200 responses</small></div>
+          <div class="stat"><span>Failed</span><strong>{{ webhookStats().failed }}</strong><small class="error">Retries active</small></div>
+          <div class="stat"><span>Pending</span><strong>{{ webhookStats().pending }}</strong><small>Queued for retry</small></div>
+        } @else {
+          <div class="stat"><span>Last 24h · Total</span><strong>{{ requestStats().total }}</strong><small>All API requests</small></div>
+          <div class="stat"><span>2xx</span><strong>{{ requestStats().ok }}</strong><small class="success">98.4% OK</small></div>
+          <div class="stat"><span>4xx</span><strong>{{ requestStats().client }}</strong><small class="warn">Client errors</small></div>
+          <div class="stat"><span>5xx</span><strong>{{ requestStats().server }}</strong><small class="error">0.17% errors</small></div>
         }
       </div>
-    </section>
-  }
 
-  @if (webhookDialogOpen()) {
-    <div class="backdrop" (click)="closeOverlays()" animate.enter="fade-enter" animate.leave="fade-leave"></div>
-    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="webhookTitle" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" [formGroup]="webhookForm">
-      <header>
-        <h2 id="webhookTitle">Add webhook</h2>
-        <button type="button" class="icon-button" (click)="closeOverlays()" aria-label="Close webhook dialog">×</button>
-      </header>
-      <label><span>Endpoint URL</span><input type="url" formControlName="url" placeholder="https://example.com/webhooks/viscount" /></label>
-      <fieldset>
-        <legend>Events</legend>
-        <label><input type="checkbox" formControlName="accountCredits" /> Account credits</label>
-        <label><input type="checkbox" formControlName="transfers" /> Transfer completed</label>
-        <label><input type="checkbox" formControlName="billPayments" /> Bill payment</label>
-      </fieldset>
-      <footer>
-        <app-button label="Cancel" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="closeOverlays()" />
-        <app-button label="Save Webhook" theme="secondary" variant="dark" fill="block" size="medium" [disabled]="!canSaveWebhook()" (clicked)="saveWebhook()" />
-      </footer>
+      <article class="logs-table">
+        <div class="logs-filter-bar">
+          <div class="filter-chips">
+            <button type="button" class="filter-chip active">All</button>
+            <button type="button" class="filter-chip">2xx</button>
+            <button type="button" class="filter-chip">4xx</button>
+            <button type="button" class="filter-chip">5xx</button>
+            <button type="button" class="filter-chip">POST</button>
+            <button type="button" class="filter-chip">GET</button>
+          </div>
+          <label class="filter-search">
+            <span class="sr-only">Search logs</span>
+            <span aria-hidden="true">⌕</span>
+            <input type="search" placeholder="Search by path or request ID..." />
+          </label>
+        </div>
+
+        <div class="logs-table-head" [class.requests]="tab() === 'req-history'">
+          <div>{{ tab() === 'req-history' ? 'Method' : 'Status' }}</div>
+          <div>{{ tab() === 'req-history' ? 'Endpoint' : 'Event' }}</div>
+          <div>{{ tab() === 'req-history' ? 'Request ID' : 'Endpoint' }}</div>
+          <div>{{ tab() === 'req-history' ? 'Status' : 'Response' }}</div>
+          <div>Timestamp</div>
+          <div></div>
+        </div>
+
+        @for (log of visibleLogs(); track log.id) {
+          <button type="button" class="logs-row" [class.requests]="tab() === 'req-history'" (click)="openLog(log)">
+            <span>
+              @if (log.method) {
+                <span class="method-badge" [class.get]="log.method === 'GET'">{{ log.method }}</span>
+              } @else {
+                <span class="status-chip" [class.success]="log.status === 'success'" [class.failed]="log.status === 'failed'" [class.pending]="log.status === 'pending'"><span class="dot"></span>{{ log.statusLabel }}</span>
+              }
+            </span>
+            <span><strong>{{ log.title }}</strong><small>{{ log.detail }}</small></span>
+            <span><code>{{ log.method ? log.id : log.endpoint }}</code></span>
+            <span>
+              @if (log.method) {
+                <span class="status-chip" [class.success]="log.status === 'success'" [class.failed]="log.status === 'failed'"><span class="dot"></span>{{ log.statusLabel }}</span>
+              } @else {
+                <strong>{{ log.responseTime }}</strong>
+              }
+            </span>
+            <span>{{ log.time }}<small>24 Apr · 17:18</small></span>
+            <span class="chevron">›</span>
+          </button>
+        }
+
+        <footer class="pagination">
+          <span>Showing <strong>1-{{ visibleLogs().length }}</strong> of <strong>{{ tab() === 'req-history' ? '8,421' : '1,284' }}</strong> {{ tab() === 'req-history' ? 'requests' : 'deliveries' }}</span>
+          <div><button type="button" disabled>‹</button><button type="button" class="active">1</button><button type="button">2</button><button type="button">3</button><button type="button">…</button><button type="button">›</button></div>
+        </footer>
+      </article>
     </section>
   }
 
   @if (selectedLog(); as log) {
-    <div class="backdrop" (click)="closeOverlays()" animate.enter="fade-enter" animate.leave="fade-leave"></div>
+    <div class="drawer-backdrop" (click)="closeOverlays()" animate.enter="fade-enter" animate.leave="fade-leave"></div>
     <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="logTitle" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
-      <button type="button" class="icon-button" (click)="closeOverlays()" aria-label="Close log drawer">×</button>
-      <span>{{ log.type }}</span>
-      <h2 id="logTitle">{{ log.title }}</h2>
-      <dl>
-        <div><dt>ID</dt><dd>{{ log.id }}</dd></div>
-        <div><dt>Status</dt><dd>{{ log.status }}</dd></div>
-        <div><dt>Detail</dt><dd>{{ log.detail }}</dd></div>
-        <div><dt>Time</dt><dd>{{ log.time }}</dd></div>
-      </dl>
+      <header>
+        <div><span>{{ log.type }}</span><h2 id="logTitle">{{ log.id }}</h2></div>
+        <button type="button" class="modal-close" (click)="closeOverlays()" aria-label="Close log drawer">×</button>
+      </header>
+      <section>
+        <h3>{{ log.type === 'API Request' ? 'Request Metadata' : 'Delivery Metadata' }}</h3>
+        <dl>
+          <div><dt>Status</dt><dd>{{ log.statusLabel }}</dd></div>
+          <div><dt>Endpoint</dt><dd>{{ log.endpoint }}</dd></div>
+          <div><dt>Response Time</dt><dd>{{ log.responseTime }}</dd></div>
+          <div><dt>Sent At</dt><dd>{{ log.time }} · 24 Apr 2026</dd></div>
+          <div><dt>Event Type</dt><dd>{{ log.title }}</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h3>Payload</h3>
+        <pre>{{ '{' }}&#10;  "id": "{{ log.id }}",&#10;  "type": "{{ log.title }}",&#10;  "status": "{{ log.statusLabel }}"&#10;{{ '}' }}</pre>
+      </section>
+      <footer>
+        <app-button label="Copy ID" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="copy(log.id)" />
+        <app-button label="Replay" theme="secondary" variant="dark" fill="block" size="medium" (clicked)="showToast('Replay queued')" />
+      </footer>
     </aside>
   }
 
-  @if (toast()) { <div class="toast" role="status" aria-live="polite">{{ toast() }}</div> }
+  @if (toast()) {
+    <div class="toast" role="status" aria-live="polite"><span aria-hidden="true">✓</span>{{ toast() }}</div>
+  }
 </div>

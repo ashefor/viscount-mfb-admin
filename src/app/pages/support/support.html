@@ -1,105 +1,131 @@
 <div class="content">
   <div class="page-head">
     <div class="page-head-left">
-      <vmb-page-eyebrow label="Help & Support" />
+      <vmb-page-eyebrow label="Help Centre" />
       <h1 class="page-title">We're here to <em>help</em></h1>
-      <p class="page-sub">Track support tickets, reply to open conversations, and raise new issues.</p>
+      <p class="page-sub">Track your support requests, raise new tickets, or speak directly with our customer operations team. Premium tier customers receive responses within 2.5 hours.</p>
     </div>
     <div class="page-actions">
-      <app-button label="New Ticket" theme="secondary" variant="dark" fill="block" size="medium" (clicked)="openCreate()" />
+      <app-button label="View FAQ" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="showToast('Opening FAQ')" />
+      <app-button label="Create Ticket" theme="secondary" variant="dark" fill="block" size="medium" (clicked)="openCreate()" />
     </div>
   </div>
 
-  <section class="support-stats">
-    <div><span>Open</span><strong>{{ counts().open }}</strong></div>
-    <div><span>In progress</span><strong>{{ counts().progress }}</strong></div>
-    <div><span>Resolved</span><strong>{{ counts().resolved }}</strong></div>
+  <section class="contact-hero">
+    <div class="contact-icon-wrap" aria-hidden="true">☎</div>
+    <div class="contact-body">
+      <div class="contact-label">Direct Support Line</div>
+      <div class="contact-phone-row">
+        <span class="contact-phone" [class.blurred]="!phoneRevealed()">{{ phoneRevealed() ? '+234 900 012 3456' : '+234 900 012 3456' }}</span>
+        <button type="button" class="reveal-btn" (click)="togglePhone()">{{ phoneRevealed() ? 'Hide' : 'Reveal' }}</button>
+      </div>
+      <div class="contact-meta">
+        <span>Mon-Fri 7am-11pm · Sat-Sun 9am-6pm</span>
+        <span>support&#64;viscountmfb.com</span>
+      </div>
+    </div>
   </section>
 
-  <section class="toolbar">
+  <section class="stat-strip">
+    <div class="stat-cell"><span>Total Tickets</span><strong>{{ counts().all }} <small>all-time</small></strong></div>
+    <div class="stat-cell"><span>Open</span><strong class="accent">{{ counts().open }} <small>need attention</small></strong></div>
+    <div class="stat-cell"><span>In Progress</span><strong class="accent-blue">{{ counts().progress }} <small>being resolved</small></strong></div>
+    <div class="stat-cell"><span>Avg Response</span><strong class="accent-green">2.5h <small>premium SLA</small></strong></div>
+  </section>
+
+  <section class="filter-bar">
+    <label class="search-wrap">
+      <span class="sr-only">Search tickets</span>
+      <span aria-hidden="true">⌕</span>
+      <input type="search" placeholder="Search by ticket ID, title, or category..." [value]="search()" (input)="onSearch($event)" />
+    </label>
     <ng-template #allLabel>All <span class="count">{{ counts().all }}</span></ng-template>
     <ng-template #openLabel>Open <span class="count">{{ counts().open }}</span></ng-template>
     <ng-template #progressLabel>In Progress <span class="count">{{ counts().progress }}</span></ng-template>
-    <ng-template #awaitingLabel>Awaiting <span class="count">{{ counts().awaiting }}</span></ng-template>
+    <ng-template #awaitingLabel>Awaiting Reply <span class="count">{{ counts().awaiting }}</span></ng-template>
     <ng-template #resolvedLabel>Resolved <span class="count">{{ counts().resolved }}</span></ng-template>
-    <vmb-tabs defaultActiveTabId="all" (tabClicked)="setFilter($event.tab.id)">
+    <vmb-tabs [activeTabId]="filter()" (activeTabIdChange)="setFilter($event)">
       <vmb-tab id="all" [label]="allLabel" />
       <vmb-tab id="open" [label]="openLabel" />
       <vmb-tab id="progress" [label]="progressLabel" />
       <vmb-tab id="awaiting" [label]="awaitingLabel" />
       <vmb-tab id="resolved" [label]="resolvedLabel" />
     </vmb-tabs>
-    <input type="search" placeholder="Search tickets..." [value]="search()" (input)="onSearch($event)" aria-label="Search tickets" />
   </section>
+
+  <div class="tickets-count">Showing <strong>{{ visibleTickets().length }}</strong> of <strong>{{ counts().all }}</strong> tickets</div>
 
   <section class="ticket-list">
     @for (ticket of visibleTickets(); track ticket.id) {
-      <button type="button" class="ticket-card" (click)="selectedTicket.set(ticket)">
-        <span>
-          <strong>{{ ticket.title }}</strong>
-          <small>{{ ticket.id }} · {{ ticket.category }} · updated {{ ticket.updated }}</small>
+      <button type="button" class="ticket-card" [class.status-open]="ticket.status === 'open'" [class.status-progress]="ticket.status === 'progress'" [class.status-awaiting]="ticket.status === 'awaiting'" [class.status-resolved]="ticket.status === 'resolved'" (click)="selectedTicket.set(ticket)">
+        <span class="ticket-card-icon" [class.cat-card]="ticket.category === 'card'" [class.cat-transfer]="ticket.category === 'transfer'" [class.cat-account]="ticket.category === 'account'" [class.cat-bill]="ticket.category === 'bill'" [class.cat-kyc]="ticket.category === 'kyc'" [class.cat-loan]="ticket.category === 'loan'" [class.cat-direct-debit]="ticket.category === 'direct-debit'" [class.cat-developer]="ticket.category === 'developer'" [class.cat-other]="ticket.category === 'other'" aria-hidden="true">•</span>
+        <span class="ticket-card-body">
+          <span class="ticket-card-id-row">
+            <span class="ticket-card-id">{{ ticket.id }}</span>
+            <span class="ticket-card-priority" [class.low]="ticket.priority === 'low'" [class.normal]="ticket.priority === 'normal'" [class.high]="ticket.priority === 'high'" [class.urgent]="ticket.priority === 'urgent'">{{ ticket.priority }}</span>
+          </span>
+          <strong class="ticket-card-title">{{ ticket.title }}</strong>
+          <span class="ticket-card-meta">
+            <span>{{ ticket.categoryLabel }}</span><span class="dot">·</span><span>{{ ticket.updated }}</span><span class="dot">·</span><span class="preview">{{ ticket.preview }}</span>
+          </span>
         </span>
-        <span class="priority" [class.high]="ticket.priority === 'high'" [class.urgent]="ticket.priority === 'urgent'">{{ ticket.priority }}</span>
-        <span class="status">{{ ticket.status }}</span>
+        <span class="status-pill" [class.open]="ticket.status === 'open'" [class.progress]="ticket.status === 'progress'" [class.awaiting]="ticket.status === 'awaiting'" [class.resolved]="ticket.status === 'resolved'"><span class="pill-dot"></span>{{ statusLabel(ticket.status) }}</span>
+        <span class="ticket-card-arrow" aria-hidden="true">›</span>
       </button>
     } @empty {
-      <div class="empty-state"><h2>No tickets <em>found</em></h2><p>Try a different search or filter.</p></div>
+      <div class="empty-state">
+        <h2>No tickets <em>found</em></h2>
+        <p>No tickets match your search or filter. Try a different keyword, or raise a new ticket.</p>
+        <app-button label="Create Ticket" theme="secondary" variant="dark" fill="block" size="medium" (clicked)="openCreate()" />
+      </div>
     }
   </section>
 
   @if (selectedTicket(); as ticket) {
-    <div class="backdrop" (click)="closeOverlays()"></div>
+    <div class="modal-backdrop" (click)="closeOverlays()" animate.enter="fade-enter" animate.leave="fade-leave"></div>
     <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="ticketTitle" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
-      <button type="button" class="icon-button" (click)="closeOverlays()" aria-label="Close ticket drawer">×</button>
-      <span>{{ ticket.id }}</span>
-      <h2 id="ticketTitle">{{ ticket.title }}</h2>
-      <p>{{ ticket.description }}</p>
-      <div class="conversation">
-        <strong>Conversation</strong>
-        <p>Support is reviewing this ticket. Add a reply with more details if needed.</p>
+      <header class="drawer-head">
+        <div class="drawer-head-row">
+          <span class="drawer-id">{{ ticket.id }}</span>
+          <button type="button" class="modal-close" (click)="closeOverlays()" aria-label="Close ticket drawer">×</button>
+        </div>
+        <h2 id="ticketTitle">{{ ticket.title }}</h2>
+        <div class="drawer-badges">
+          <span class="status-pill" [class.open]="ticket.status === 'open'" [class.progress]="ticket.status === 'progress'" [class.awaiting]="ticket.status === 'awaiting'" [class.resolved]="ticket.status === 'resolved'"><span class="pill-dot"></span>{{ statusLabel(ticket.status) }}</span>
+          <span class="ticket-card-priority" [class.low]="ticket.priority === 'low'" [class.normal]="ticket.priority === 'normal'" [class.high]="ticket.priority === 'high'" [class.urgent]="ticket.priority === 'urgent'">{{ ticket.priority }}</span>
+        </div>
+      </header>
+      <div class="drawer-body">
+        <section><h3>Issue Description</h3><div class="drawer-block">{{ ticket.description }}</div></section>
+        <section><h3>Expected Resolution</h3><div class="drawer-block">{{ ticket.resolution }}</div></section>
+        <section>
+          <h3>Conversation</h3>
+          <div class="thread">
+            <div class="comment you"><span>OP</span><p><strong>You</strong>{{ ticket.preview }}</p></div>
+            <div class="comment support"><span>CO</span><p><strong>Customer Operations</strong> Hello Opeyemi, thank you for reaching out. We're reviewing this ticket and will update you shortly.</p></div>
+          </div>
+        </section>
+        <section>
+          <h3>Ticket Details</h3>
+          <div class="meta-grid">
+            <div><span>Opened</span><strong>{{ ticket.opened }}</strong></div>
+            <div><span>Last Updated</span><strong>{{ ticket.updated }}</strong></div>
+            <div><span>Category</span><strong>{{ ticket.categoryLabel }}</strong></div>
+            <div><span>Priority</span><strong>{{ ticket.priority }}</strong></div>
+            <div><span>Internal Ref</span><strong>VMF/COPS/4287</strong></div>
+            <div><span>Assigned To</span><strong>Customer Operations</strong></div>
+          </div>
+        </section>
       </div>
-      <label>
-        <span>Reply</span>
-        <textarea [value]="replyText()" (input)="replyText.set($any($event.target).value)" rows="4"></textarea>
-      </label>
-      <app-button label="Send Reply" theme="secondary" variant="dark" fill="block" size="medium" [disabled]="!replyText().trim()" (clicked)="sendReply()" />
+      <footer class="drawer-foot">
+        <textarea class="reply-textarea" placeholder="Reply to support..." [value]="replyText()" (input)="replyText.set($any($event.target).value)" rows="1"></textarea>
+        <button type="button" class="reply-attach-btn" aria-label="Attach file">⌘</button>
+        <button type="button" class="reply-send-btn" [disabled]="!replyText().trim()" (click)="sendReply()" aria-label="Send reply">➤</button>
+      </footer>
     </aside>
   }
 
-  @if (createOpen()) {
-    <div class="backdrop" (click)="closeOverlays()"></div>
-    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="createTicketTitle" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" [formGroup]="form">
-      <header>
-        <div>
-          <span>Step {{ createStep() }} of 4</span>
-          <h2 id="createTicketTitle">How can we help?</h2>
-        </div>
-        <button type="button" class="icon-button" (click)="closeOverlays()" aria-label="Close create ticket">×</button>
-      </header>
-      @if (createStep() === 1) {
-        <label><span>Category</span><select formControlName="category"><option value="">Select category</option><option value="card">Card</option><option value="transfer">Transfer</option><option value="bill">Bills</option><option value="kyc">KYC</option><option value="developer">Developer</option></select></label>
-        <label><span>Title</span><input type="text" formControlName="title" maxlength="80" /></label>
-        <div class="pill-row">@for (priority of priorities; track priority) { <button type="button" [class.active]="form.controls.priority.value === priority" (click)="setPriority(priority)">{{ priority }}</button> }</div>
-      } @else if (createStep() === 2) {
-        <label><span>Description</span><textarea formControlName="description" rows="7"></textarea></label>
-      } @else if (createStep() === 3) {
-        <label><span>Attachments</span><input type="file" multiple (change)="onFiles($event)" /></label>
-        <div class="file-list">@for (file of attachedFiles(); track file) { <span>{{ file }}</span> } @empty { <span>No files attached</span> }</div>
-      } @else if (createStep() === 4) {
-        <div class="pill-row">@for (contact of contactModes; track contact) { <button type="button" [class.active]="form.controls.contact.value === contact" (click)="setContact(contact)">{{ contact }}</button> }</div>
-      } @else {
-        <div class="success"><h2>Ticket created</h2><p>Your ticket has been added to the support queue.</p></div>
-      }
-      <footer>
-        @if (createStep() < 5) {
-          <app-button label="Back" theme="neutral" variant="dark" fill="outline" size="medium" [disabled]="createStep() === 1" (clicked)="prevStep()" />
-          <app-button [label]="createStep() === 4 ? 'Submit Ticket' : 'Continue'" theme="secondary" variant="dark" fill="block" size="medium" [disabled]="!canAdvance()" (clicked)="nextStep()" />
-        } @else {
-          <app-button label="Done" theme="secondary" variant="dark" fill="block" size="medium" (clicked)="closeOverlays()" />
-        }
-      </footer>
-    </section>
+  @if (toast()) {
+    <div class="toast" role="status" aria-live="polite"><span aria-hidden="true">✓</span>{{ toast() }}</div>
   }
-
-  @if (toast()) { <div class="toast" role="status" aria-live="polite">{{ toast() }}</div> }
 </div>
