@@ -1,0 +1,165 @@
+<div class="content">
+  <div class="page-head">
+    <div class="page-head-left">
+      <vmb-page-eyebrow label="Fixed Deposits" />
+      <h1 class="page-title">Grow your money, <em>your way</em></h1>
+      <p class="page-sub">
+        Lock in premium interest rates from 10% to 13% p.a. and watch your principal grow.
+        Choose when you want your interest - at maturity, quarterly, or upfront.
+      </p>
+    </div>
+    <div class="page-actions">
+      <app-button
+        label="Simulate Rates"
+        theme="neutral"
+        variant="dark"
+        fill="outline"
+        size="medium"
+        [isNavigation]="true"
+        routerLink="/fixed-deposits/create"
+        [showIcon]="true"
+        iconPosition="before">
+        <svg icon width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="2" width="16" height="20" rx="2" />
+          <line x1="8" y1="6" x2="16" y2="6" />
+          <line x1="8" y1="10" x2="16" y2="10" />
+          <line x1="8" y1="14" x2="12" y2="14" />
+        </svg>
+      </app-button>
+      <app-button
+        label="Create Fixed Deposit"
+        theme="secondary"
+        variant="dark"
+        fill="block"
+        size="medium"
+        [isNavigation]="true"
+        routerLink="/fixed-deposits/create"
+        [showIcon]="true"
+        iconPosition="before">
+        <svg icon width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </app-button>
+    </div>
+  </div>
+
+  <section class="portfolio-card" aria-label="Portfolio summary">
+    <div class="portfolio-grid">
+      <div class="portfolio-main">
+        <div class="label">Total Portfolio Value</div>
+        <div class="amount">
+          <span class="currency">₦</span>{{ formatWhole(investedTotal()) }}<span class="kobo">.00</span>
+        </div>
+        <span class="gain">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15" />
+          </svg>
+          + {{ formatCurrency(expectedInterest()) }} in projected returns
+        </span>
+      </div>
+
+      <div class="portfolio-stat">
+        <div class="label">Total Invested</div>
+        <div class="value"><span class="currency">₦</span>{{ formatWhole(investedTotal()) }}</div>
+        <div class="sub">Across {{ deposits.length }} deposits</div>
+      </div>
+
+      <div class="portfolio-stat">
+        <div class="label">Interest Earned</div>
+        <div class="value positive"><span class="currency">₦</span>{{ formatWhole(expectedInterest()) }}</div>
+        <div class="sub">Credited year-to-date</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="filter-row">
+    <ng-template #allLabel>All <span class="count">{{ deposits.length }}</span></ng-template>
+    <ng-template #activeLabel>Active <span class="count">{{ activeCount() }}</span></ng-template>
+    <ng-template #maturedLabel>Matured <span class="count">{{ maturedCount() }}</span></ng-template>
+    <vmb-tabs [activeTabId]="filter()" (activeTabIdChange)="setFilter($event)">
+      <vmb-tab id="all" [label]="allLabel" />
+      <vmb-tab id="active" [label]="activeLabel" />
+      <vmb-tab id="matured" [label]="maturedLabel" />
+    </vmb-tabs>
+
+    <select class="sort-select" aria-label="Sort fixed deposits">
+      <option>Latest first</option>
+      <option>Maturity date</option>
+      <option>Principal amount</option>
+    </select>
+  </div>
+
+  <section class="deposits-grid" aria-label="Fixed deposits">
+    @for (deposit of visibleDeposits(); track deposit.id) {
+      <a class="deposit-card" [class.matured]="deposit.status === 'matured'" [routerLink]="['/fixed-deposits', deposit.id]">
+        <span class="card-top">
+          <span class="tenor-badge">
+            @if (deposit.status === 'matured') {
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            } @else {
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            }
+            {{ deposit.tenorLabel }}
+          </span>
+          <span class="status-chip" [class.active]="deposit.status === 'active'" [class.matured]="deposit.status === 'matured'">
+            <span class="dot"></span>{{ deposit.status }}
+          </span>
+        </span>
+
+        <span class="card-name">{{ deposit.name }}</span>
+        <span class="card-ref">{{ deposit.id }} · {{ methodLabel(deposit.method) }} method</span>
+
+        <span class="card-amount">
+          <span class="card-principal">
+            <span class="currency">₦</span>{{ formatWhole(deposit.principal) }}<span class="kobo">{{ formatKobo(deposit.principal) }}</span>
+          </span>
+          <span class="card-rate">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="18 15 12 9 6 15" />
+            </svg>
+            {{ deposit.rate.toFixed(1) }}% p.a.
+          </span>
+        </span>
+
+        <span class="card-maturity">
+          <span class="maturity-left">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            {{ deposit.status === 'matured' ? 'Matured' : 'Matures' }} {{ deposit.maturityDate }}
+          </span>
+          <span class="maturity-right">{{ deposit.maturityStatus }}</span>
+        </span>
+
+        <span class="progress-wrap">
+          <span class="progress-bar"><span class="progress-fill" [style.width.%]="deposit.progress"></span></span>
+          <span class="progress-meta">
+            <span>{{ deposit.startDate }}</span>
+            <span>{{ deposit.progress }}% complete</span>
+          </span>
+        </span>
+
+        <span class="card-footer">
+          <span class="card-footer-label">{{ deposit.interestLabel }}</span>
+          <span class="card-footer-value">+ {{ formatCurrency(deposit.netInterest) }}</span>
+        </span>
+      </a>
+    }
+  </section>
+</div>

@@ -1,84 +1,79 @@
-/**
- * Copyright (c) 2024 Princeps Credit Systems Limited
- *
- * This code is the property of Princeps Credit Systems Limited. Unauthorized copying,
- * sharing, or use of this code, via any medium, is strictly prohibited
- * without express permission from Princeps Credit Systems Limited.
- *
- * @author     Michael Ashefor
- * @license    Proprietary
- * @version    1.0.0
- * @link       https://www.princepscreditsystemslimited.com
- */
-
-import {
-  HttpInterceptorFn
-} from '@angular/common/http';
+// auth.interceptor.ts (refined)
 import { inject } from '@angular/core';
-import {
-  catchError, throwError, finalize,
-  BehaviorSubject
-} from 'rxjs';
-import { LoaderService } from '@core/services/loader.service';
-import { SKIP_INTERCEPTOR, SKIP_LOADER } from './token';
+import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+import { catchError, switchMap, throwError, filter, BehaviorSubject } from 'rxjs';
+import { ApiService } from '@core/services/api.service'; // or wherever refresh lives
+import { AuthStore } from '@core/store/auth.store';
+import { SKIP_INTERCEPTOR } from './token';
 
 let isRefreshing = false;
-const refreshTokenSubject = new BehaviorSubject<string | null>(null);
+let refreshTokenSubject = new BehaviorSubject<string | null>(null);
 
-export const jwtInterceptor: HttpInterceptorFn = (request, next) => {
-  const loaderService = inject(LoaderService);
+export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
+  const authStore = inject(AuthStore);
+  const apiService = inject(ApiService);
 
-  // 1. Early Exit: Skip everything if requested
-  if (request.context.get(SKIP_INTERCEPTOR)) {
-    return next(request);
+  // Allow skipping
+  if (req.context.get(SKIP_INTERCEPTOR)) {
+    return next(req);
   }
 
-  function generateRequestKey() {
-    const now = new Date();
-    const pad = (n: number, l = 2) => String(n).padStart(l, '0');
-    const date = now.getFullYear()
-      + pad(now.getMonth() + 1) + pad(now.getDate())
-      + pad(now.getHours()) + pad(now.getMinutes())
-      + pad(now.getSeconds());
-    const numbers: number[] = [];
-    let remaining = 1000;
-    for (let i = 0; i < 6; i++) {
-      const max = Math.min(remaining - (6 - i), 9999);
-      const n = Math.floor(Math.random() * max) + 1;
-      numbers.push(n);
-      remaining -= n;
-    }
-    numbers.push(remaining);
-    const numBlock = numbers.map(n => String(n).padStart(4, '0')).join('');
-    const randChar = () => String.fromCharCode(65 + Math.floor(Math.random() * 26));
-    const alpha1 = Array.from({ length: 7 }, randChar).join('');
-    const digits = Array.from({ length: 30 }, () => Math.floor(Math.random() * 10)).join('');
-    const alpha2 = Array.from({ length: 20 }, randChar).join('');
-    console.log('Generated Request Key:', date + numBlock + alpha1 + digits + alpha2);
-    return date + numBlock + alpha1 + digits + alpha2;
+  const token = authStore.token();   // computed signal, returns accessToken
+  let authReq = req;
+  if (token) {
+    authReq = req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
   }
 
-  // 2. Loader Management
-  const shouldShowLoader = !request.context.get(SKIP_LOADER);
-  if (shouldShowLoader) {
-    loaderService.show();
-  }
+  return next(authReq).pipe(
+    catchError((error: HttpErrorResponse) => {
+      // if (error.status === 401 && !isRefreshing) {
+      //   const refreshToken = authStore.refreshToken(); // computed from store
+      //   if (!refreshToken) {
+      //     authStore.logout(); // no refresh token, force login
+      //     return throwError(() => error);
+      //   }
 
- request = request.clone({
-    setHeaders: {
-      'Request-key': generateRequestKey()
-    }
-  });
+      //   isRefreshing = true;
+      //   refreshTokenSubject.next(null);
 
-  return next(request).pipe(
-    catchError((error) => {
-      // Re-throw so the component knows it failed
-      return throwError(() => error);
-    }),
-    finalize(() => {
-      if (shouldShowLoader) {
-        loaderService.hide();
+      //   return apiService.refreshToken(refreshToken).pipe(
+      //     switchMap((res: any) => {
+      //       // Persist the new tokens
+      //       const newAccessToken = res.access_token;
+      //       const newRefreshToken = res.refresh_token ?? refreshToken;
+      //       // Decode and update store (handleAuthSuccess equivalent)
+      //       let exp = null;
+      //       try {
+      //         exp = jwtDecode(newAccessToken).exp * 1000;
+      //       } catch {}
+      //       patchState(authStore, {
+      //         accessToken: newAccessToken,
+      //         refreshToken: newRefreshToken,
+      //         tokenExpiresAt: exp,
+      //       });
+      //       // Persist to localStorage
+      //       authStore.persistTokens();
+      //       refreshTokenSubject.next(newAccessToken);
+      //       // Retry original request with new token
+      //       return next(req.clone({ setHeaders: { Authorization: `Bearer ${newAccessToken}` } }));
+      //     }),
+      //     catchError((refreshError) => {
+      //       authStore.logout();
+      //       refreshTokenSubject.next(null);
+      //       return throwError(() => refreshError);
+      //     })
+      //   ).pipe(finalize(() => { isRefreshing = false; })); // reset flag
+      // }
+
+      if (error.status === 401 && isRefreshing) {
+        // Queue while refresh is in progress
+        return refreshTokenSubject.pipe(
+          filter(token => token !== null),
+          switchMap(newToken => next(req.clone({ setHeaders: { Authorization: `Bearer ${newToken}` } })))
+        );
       }
+
+      return throwError(() => error);
     })
   );
 };

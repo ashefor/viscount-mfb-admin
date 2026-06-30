@@ -1,0 +1,92 @@
+<section class="bene-modal" role="dialog" aria-modal="true" aria-labelledby="beneficiaryModalTitle" [formGroup]="form">
+  <header class="modal-head">
+    <div>
+      <div class="modal-eyebrow">{{ editing ? 'Edit Beneficiary' : 'New Beneficiary' }}</div>
+      <h2 id="beneficiaryModalTitle" class="modal-title">
+        {{ editing ? 'Edit' : 'Add a' }} <em>recipient</em>
+      </h2>
+    </div>
+    <button type="button" class="modal-close" (click)="close()" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </header>
+
+  <div class="modal-body">
+    <label class="field">
+      <span class="field-label">Bank</span>
+      <select class="input" formControlName="bankCode">
+        @for (bank of data.banks; track bank.code) {
+          <option [value]="bank.code">{{ bank.name }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field">
+      <span class="field-label">
+        <span>Account Number</span>
+        <span class="field-hint">10 digits · NUBAN</span>
+      </span>
+      <input
+        type="text"
+        class="input"
+        formControlName="account"
+        placeholder="0234567891"
+        inputmode="numeric"
+        maxlength="10"
+        (input)="onAccountInput($event)" />
+    </label>
+
+    @if (resolving()) {
+      <div class="resolve-card shown" aria-live="polite">
+        <div class="check" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>
+        </div>
+        <div>
+          <div class="resolve-name">Looking up account...</div>
+          <div class="resolve-meta">{{ selectedBankName() }}</div>
+        </div>
+      </div>
+    } @else if (resolvedName()) {
+      <div class="resolve-card shown" aria-live="polite">
+        <div class="check" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div>
+          <div class="resolve-name">{{ resolvedName() }}</div>
+          <div class="resolve-meta">{{ selectedBankName() }} · Verified</div>
+        </div>
+      </div>
+    }
+
+    <label class="field">
+      <span class="field-label">
+        <span>Nickname</span>
+        <span class="field-hint">Optional · for your reference</span>
+      </span>
+      <input
+        type="text"
+        class="input"
+        formControlName="nickname"
+        placeholder="e.g. Brother in Lagos, House rent"
+        maxlength="40" />
+    </label>
+
+    <button
+      type="button"
+      class="toggle-row"
+      [class.on]="form.controls.favourite.value"
+      [attr.aria-pressed]="form.controls.favourite.value"
+      (click)="toggleFavourite()">
+      <span class="toggle-body">
+        <span class="toggle-label">Mark as favourite</span>
+        <span class="toggle-sub">Pin to the top of your list</span>
+      </span>
+      <span class="toggle-switch" [class.on]="form.controls.favourite.value" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <footer class="modal-foot">
+    <app-button label="Cancel" theme="neutral" variant="dark" fill="outline" size="small" (clicked)="close()" />
+    <app-button label="Save Beneficiary" theme="primary" variant="dark" fill="block" size="small" [disabled]="!canSave()" (clicked)="save()" />
+  </footer>
+</section>

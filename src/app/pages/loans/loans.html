@@ -1,0 +1,266 @@
+<div class="content">
+  <div class="page-head">
+    <div class="page-head-left">
+      <vmb-page-eyebrow label="Borrowing" />
+      <h1 class="page-title">Your loans, <em>at a glance</em></h1>
+      <p class="page-sub">
+        Track your active loans, upcoming repayments, and credit profile. Apply for fast DAS loans,
+        SureCash working capital, or collateral-backed facilities.
+      </p>
+    </div>
+
+    <div class="page-actions">
+      <app-button
+        label="Check Eligibility"
+        theme="neutral"
+        variant="dark"
+        fill="outline"
+        size="medium"
+        [showIcon]="true"
+        iconPosition="before"
+        (clicked)="navigateToApply()">
+        <svg icon width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+          <polyline points="22 4 12 14.01 9 11.01" />
+        </svg>
+      </app-button>
+      <app-button
+        label="Apply for Loan"
+        theme="secondary"
+        variant="dark"
+        fill="block"
+        size="medium"
+        [showIcon]="true"
+        iconPosition="before"
+        (clicked)="navigateToApply()">
+        <svg icon width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </app-button>
+    </div>
+  </div>
+
+  <section class="credit-card" aria-labelledby="creditProfileTitle" animate.enter="loan-panel-enter">
+    <div class="credit-grid">
+      <div class="credit-main">
+        <div class="label" id="creditProfileTitle">Total Outstanding</div>
+        <div class="amount">
+          <span class="currency">₦</span>{{ outstandingTotal().toLocaleString('en-NG') }}<span class="kobo">.00</span>
+        </div>
+        <div class="meta">
+          <span class="credit-pill loans">{{ activeLoanCount() }} active loans</span>
+          @if (overdueLoan()) {
+            <span class="credit-pill overdue">1 overdue</span>
+          }
+          <span class="credit-pill score">Score 742</span>
+        </div>
+      </div>
+
+      <div class="credit-stat">
+        <div class="label">Next Payment</div>
+        <div class="value credit-due">30 Apr</div>
+        <div class="sub">₦85,200 · LN-4821</div>
+      </div>
+
+      <div class="credit-stat">
+        <div class="label">Available Credit</div>
+        <div class="value"><span class="currency">₦</span>{{ availableCredit().toLocaleString('en-NG') }}</div>
+        <div class="sub">Pre-approved limit</div>
+      </div>
+
+      <div class="credit-stat">
+        <div class="label">Repaid (Lifetime)</div>
+        <div class="value credit-good"><span class="currency">₦</span>4,250,000</div>
+        <div class="sub">Across 6 loans</div>
+      </div>
+    </div>
+  </section>
+
+  @if (overdueLoan(); as loan) {
+    <section class="overdue-alert" aria-label="Overdue loan alert" animate.enter="loan-panel-enter">
+      <div class="alert-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+      </div>
+      <div class="alert-body">
+        <div class="alert-title">1 Loan overdue</div>
+        <div class="alert-message">
+          <strong>{{ loan.id }}</strong> · {{ productFor(loan).name }} · Installment
+          {{ loan.paidInstallments + 1 }} of {{ loan.totalInstallments }} was due
+          <strong>{{ loan.nextDate }}</strong>. A late fee of <strong>₦4,250</strong> has been
+          applied. Bring this loan current to avoid credit bureau reporting.
+        </div>
+      </div>
+      <div class="alert-action">
+        <app-button
+          label="Pay Overdue Now"
+          theme="secondary"
+          variant="dark"
+          fill="block"
+          size="small"
+          [showIcon]="true"
+          iconPosition="before">
+          <svg icon width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+        </app-button>
+      </div>
+    </section>
+  }
+
+  <section aria-labelledby="loansListTitle">
+    <div class="filter-row">
+      <div>
+        <h2 class="section-title" id="loansListTitle">Loan Accounts</h2>
+        <p class="section-sub">Filter by repayment status and open a loan for full details.</p>
+      </div>
+
+      <ng-template #allTabLabelTpl>All <span class="count">{{ countByStatus('all') }}</span></ng-template>
+      <ng-template #activeTabLabelTpl>Active <span class="count">{{ countByStatus('active') }}</span></ng-template>
+      <ng-template #overdueTabLabelTpl>Overdue <span class="count">{{ countByStatus('overdue') }}</span></ng-template>
+      <ng-template #closedTabLabelTpl>Closed <span class="count">{{ countByStatus('closed') }}</span></ng-template>
+
+      <vmb-tabs defaultActiveTabId="all" (tabClicked)="setStatus($event.tab.id)">
+        <vmb-tab id="all" [label]="allTabLabelTpl"></vmb-tab>
+        <vmb-tab id="active" [label]="activeTabLabelTpl"></vmb-tab>
+        <vmb-tab id="overdue" [label]="overdueTabLabelTpl"></vmb-tab>
+        <vmb-tab id="closed" [label]="closedTabLabelTpl"></vmb-tab>
+      </vmb-tabs>
+    </div>
+
+    <div class="loans-grid" aria-live="polite">
+      @for (loan of filteredLoans(); track loan.id) {
+        <a
+          class="loan-card"
+          [class.status-active]="loan.status === 'active'"
+          [class.status-overdue]="loan.status === 'overdue'"
+          [class.status-closed]="loan.status === 'closed'"
+          [routerLink]="['/loans', loan.id]"
+          [attr.aria-label]="'View details for ' + loan.id + ' ' + loan.name">
+          <div class="card-top">
+            <div
+              class="loan-type-badge"
+              [class.tone-das]="loan.productId === 'das'"
+              [class.tone-surecash]="loan.productId === 'surecash'"
+              [class.tone-collateral]="loan.productId === 'collateral'">
+              {{ productFor(loan).badge }}
+            </div>
+            <div
+              class="status-chip"
+              [class.status-active]="loan.status === 'active'"
+              [class.status-overdue]="loan.status === 'overdue'"
+              [class.status-closed]="loan.status === 'closed'">
+              <span class="dot" aria-hidden="true"></span>{{ loan.statusLabel }}
+            </div>
+          </div>
+
+          <div class="card-name">{{ loan.name }}</div>
+          <div class="card-ref">{{ loan.id }} · {{ loan.closedLabel ?? loan.disbursedLabel }}</div>
+
+          <div class="card-amounts">
+            <div class="card-amount-item paid">
+              <div class="label">{{ loan.status === 'closed' ? 'Total Paid' : 'Paid So Far' }}</div>
+              <div class="value">{{ formatCompactCurrency(loan.paid) }}</div>
+            </div>
+            <div class="card-amount-item outstanding">
+              <div class="label">{{ loan.status === 'closed' ? 'Interest Paid' : 'Outstanding' }}</div>
+              <div class="value">
+                @if (loan.status === 'closed') {
+                  {{ formatCompactCurrency(550000) }}
+                } @else {
+                  {{ formatCompactCurrency(loan.outstanding) }}
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-bar" aria-hidden="true">
+              <div class="progress-fill" [style.width.%]="loan.progress"></div>
+            </div>
+            <div class="progress-meta">
+              <span><strong>{{ loan.paidInstallments }}</strong> of {{ loan.totalInstallments }} repayments</span>
+              <span>{{ loan.progress }}% repaid</span>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <div class="card-footer-left">
+              <div class="label">{{ loan.nextLabel }}</div>
+              <div class="date">{{ loan.nextDate }}</div>
+            </div>
+            <div class="card-footer-amount">{{ loan.nextAmountLabel }}</div>
+          </div>
+        </a>
+      } @empty {
+        <div class="empty-state">
+          <div class="empty-title">No loans found</div>
+          <p class="empty-sub">Choose a different status to see more loan accounts.</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="product-section" aria-labelledby="loanProductsTitle">
+    <div class="product-section-head">
+      <vmb-page-eyebrow label="Loan Products" color="var(--gold)" backgroundColor="rgba(212, 168, 67, 0.08)" />
+      <h2 id="loanProductsTitle">Built for <em>every need</em></h2>
+    </div>
+
+    <div class="product-grid">
+      @for (product of loanProducts; track product.id) {
+        <button
+          type="button"
+          class="product-card"
+          [class.tone-das]="product.id === 'das'"
+          [class.tone-surecash]="product.id === 'surecash'"
+          [class.tone-collateral]="product.id === 'collateral'"
+          (click)="navigateToApply(product.id)">
+          <div class="product-icon" aria-hidden="true">
+            @switch (product.id) {
+              @case ('das') {
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="7" width="20" height="14" rx="2" />
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                </svg>
+              }
+              @case ('surecash') {
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 17 9 11 13 15 21 7" />
+                  <polyline points="14 7 21 7 21 14" />
+                </svg>
+              }
+              @default {
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2l10 5v5c0 5.5-3.8 10.7-10 12-6.2-1.3-10-6.5-10-12V7l10-5z" />
+                </svg>
+              }
+            }
+          </div>
+          <span class="product-name">{{ product.title }} <em>{{ product.emphasis }}</em></span>
+          <span class="product-desc">{{ product.description }}</span>
+          <span class="product-specs">
+            @for (spec of product.specs; track spec.label) {
+              <span class="product-spec">
+                <span class="k">{{ spec.label }}</span>
+                <span class="v">{{ spec.value }}</span>
+              </span>
+            }
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+</div>

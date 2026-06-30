@@ -1,0 +1,336 @@
+<div class="content" [formGroup]="form">
+  <app-button
+    label="Back to Dashboard"
+    theme="neutral"
+    variant="dark"
+    fill="outline"
+    size="small"
+    [showIcon]="true"
+    iconPosition="before"
+    (clicked)="backToDeposits()">
+    <svg icon width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="19" y1="12" x2="5" y2="12" />
+      <polyline points="12 19 5 12 12 5" />
+    </svg>
+  </app-button>
+
+  <div class="page-head">
+    <div class="page-head-left">
+      <vmb-page-eyebrow label="New Deposit" />
+      <h1 class="page-title">Create a <em>fixed deposit</em></h1>
+      <p class="page-sub">Simulate your returns, review the breakdown, and lock in premium rates with a few clicks.</p>
+    </div>
+  </div>
+
+  <div class="stepper-bar" aria-label="Fixed deposit creation progress">
+    <div class="step-node" [class.active]="step() === 1" [class.done]="step() > 1">
+      <div class="step-num">1</div>
+      <div class="step-meta"><div class="n">Step 1</div><div class="l">Simulate</div></div>
+    </div>
+    <div class="step-line" [class.done]="step() > 1"></div>
+    <div class="step-node" [class.active]="step() === 2" [class.done]="step() > 2">
+      <div class="step-num">2</div>
+      <div class="step-meta"><div class="n">Step 2</div><div class="l">Review Breakdown</div></div>
+    </div>
+    <div class="step-line" [class.done]="step() > 2"></div>
+    <div class="step-node" [class.active]="step() === 3 || step() === 4">
+      <div class="step-num">3</div>
+      <div class="step-meta"><div class="n">Step 3</div><div class="l">Finalise &amp; Fund</div></div>
+    </div>
+  </div>
+
+  <div class="create-grid">
+    <div class="step-area">
+      @if (step() === 1) {
+        <section class="step-panel" animate.enter="panel-enter" aria-labelledby="simulateTitle">
+          <div class="card">
+            <div class="card-title" id="simulateTitle">Simulate Your Return</div>
+
+            <vmb-amount-input
+              label="Investment Amount"
+              labelHint="Min ₦50,000 · Max ₦50,000,000"
+              variant="dark"
+              [presets]="presets"
+              formControlName="amount" />
+
+            <div class="field">
+              <div class="field-label">
+                <span>Duration</span>
+                <span class="field-hint">30 - 730 days</span>
+              </div>
+              <div class="duration-tabs" role="radiogroup" aria-label="Duration">
+                @for (days of tenorOptions; track days) {
+                  <button
+                    type="button"
+                    class="duration-tab"
+                    role="radio"
+                    [class.active]="form.controls.days.value === days"
+                    [attr.aria-checked]="form.controls.days.value === days"
+                    (click)="setDays(days)">
+                    <span class="duration-label">{{ tenorLabel(days) }}</span>
+                    <span class="duration-days">{{ days }} days · {{ days === 30 ? '9.0' : days === 90 ? '10.0' : days === 180 ? '12.0' : '13.0' }}%</span>
+                  </button>
+                }
+              </div>
+              <label class="custom-days">
+                <span class="custom-days-label">Or choose custom:</span>
+                <input type="number" class="custom-days-input" formControlName="days" min="30" max="730" placeholder="Days" />
+                <span class="custom-days-label muted">days</span>
+              </label>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span>Interest Method</span>
+                <span class="field-hint">How you want your interest</span>
+              </div>
+              <div class="method-options" role="radiogroup" aria-label="Interest method">
+                @for (method of payoutMethods; track method) {
+                  <button
+                    type="button"
+                    class="method-option"
+                    role="radio"
+                    [class.active]="form.controls.method.value === method"
+                    [attr.aria-checked]="form.controls.method.value === method"
+                    (click)="setMethod(method)">
+                    <span class="method-radio"></span>
+                    <span class="method-body">
+                      <span class="method-head">
+                        <span class="method-label">{{ methodLabel(method) }}</span>
+                        <span class="method-tag" [class.haircut]="method !== 'maturity'">
+                          {{ method === 'maturity' ? 'Best rate' : method === 'quarterly' ? '- 0.5%' : '- 1.5%' }}
+                        </span>
+                      </span>
+                      <span class="method-desc">{{ methodDescription(method) }}</span>
+                    </span>
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="projection" aria-live="polite">
+              <div class="projection-top">
+                <span class="projection-label">Projected Return</span>
+                <span class="projection-rate">{{ projection().annualRate.toFixed(2) }}% p.a.</span>
+              </div>
+              <div class="projection-amount">
+                <span class="currency">₦</span>{{ formatWhole(projection().net) }}<span class="kobo">{{ formatKobo(projection().net) }}</span>
+              </div>
+              <div class="projection-note">
+                {{ form.controls.amount.value > 0 ? 'Estimated net interest after withholding tax.' : 'Enter an amount to see your projected return.' }}
+              </div>
+            </div>
+
+            <div class="actions-row">
+              <app-button label="Cancel" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="backToDeposits()" />
+              <app-button
+                label="View Full Breakdown"
+                theme="secondary"
+                variant="dark"
+                fill="block"
+                size="medium"
+                [disabled]="!canReview()"
+                [showIcon]="true"
+                iconPosition="after"
+                (clicked)="goToStep(2)">
+                <svg icon class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </app-button>
+            </div>
+          </div>
+        </section>
+      } @else if (step() === 2) {
+        <section class="step-panel" animate.enter="panel-enter" aria-labelledby="breakdownTitle">
+          <div class="card">
+            <div class="card-title" id="breakdownTitle">Your Projected Deposit</div>
+
+            <div class="breakdown-hero">
+              <div class="breakdown-label">{{ form.controls.method.value === 'maturity' ? 'Amount at Maturity' : 'Principal at Maturity' }}</div>
+              <div class="breakdown-amount">
+                <span class="currency">₦</span>{{ formatWhole(projection().atMaturity) }}<span class="kobo">{{ formatKobo(projection().atMaturity) }}</span>
+              </div>
+              <span class="breakdown-gain">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="18 15 12 9 6 15" />
+                </svg>
+                + {{ formatCurrency(projection().net) }}
+              </span>
+            </div>
+
+            <div class="group-section">
+              <div class="group-label">Deposit</div>
+              <div class="group-rows">
+                <div class="group-row"><span class="group-row-label">Amount</span><span class="group-row-value mono">{{ formatCurrency(form.controls.amount.value) }}</span></div>
+                <div class="group-row"><span class="group-row-label">Start Date</span><span class="group-row-value">25 Apr 2026</span></div>
+                <div class="group-row"><span class="group-row-label">Maturity Date</span><span class="group-row-value">{{ projection().maturityDate }}</span></div>
+                <div class="group-row"><span class="group-row-label">Duration</span><span class="group-row-value">{{ form.controls.days.value }} days</span></div>
+                <div class="group-row"><span class="group-row-label">Interest Method</span><span class="group-row-value">{{ methodLabel(form.controls.method.value) }}</span></div>
+              </div>
+            </div>
+
+            <div class="group-section">
+              <div class="group-label">Interest</div>
+              <div class="group-rows">
+                <div class="group-row"><span class="group-row-label">Annual Rate</span><span class="group-row-value gold">{{ projection().annualRate.toFixed(2) }}% p.a.</span></div>
+                <div class="group-row"><span class="group-row-label">Total Interest Rate (for tenor)</span><span class="group-row-value mono">{{ totalInterestRate().toFixed(2) }}%</span></div>
+                <div class="group-row"><span class="group-row-label">Gross Interest</span><span class="group-row-value mono">{{ formatCurrency(projection().gross) }}</span></div>
+                <div class="group-row"><span class="group-row-label">Withholding Tax (10%)</span><span class="group-row-value mono debit">- {{ formatCurrency(projection().wht) }}</span></div>
+                <div class="group-row"><span class="group-row-label">Net Interest</span><span class="group-row-value mono credit">+ {{ formatCurrency(projection().net) }}</span></div>
+              </div>
+            </div>
+
+            @if (form.controls.method.value === 'quarterly') {
+              <div class="group-section">
+                <div class="group-label">Quarterly Schedule</div>
+                <div class="group-rows">
+                  <div class="group-row"><span class="group-row-label">Interest Payment Start Date</span><span class="group-row-value">25 Jul 2026</span></div>
+                  <div class="group-row"><span class="group-row-label">Quarterly Gross Interest</span><span class="group-row-value mono">{{ formatCurrency(quarterlyGross()) }}</span></div>
+                  <div class="group-row"><span class="group-row-label">Quarterly Withholding Tax</span><span class="group-row-value mono debit">- {{ formatCurrency(quarterlyWht()) }}</span></div>
+                  <div class="group-row"><span class="group-row-label">Quarterly Net Interest</span><span class="group-row-value mono credit">+ {{ formatCurrency(quarterlyNet()) }}</span></div>
+                </div>
+              </div>
+            }
+
+            <div class="payout-callout">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+              <div class="payout-callout-text">
+                <strong>Payout Note</strong>
+                <span>{{ payoutNote() }}</span>
+              </div>
+            </div>
+
+            <div class="actions-row">
+              <app-button label="Edit Simulation" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="goToStep(1)" />
+              <app-button label="Continue to Finalise" theme="secondary" variant="dark" fill="block" size="medium" (clicked)="goToStep(3)" />
+            </div>
+          </div>
+        </section>
+      } @else if (step() === 3) {
+        <section class="step-panel" animate.enter="panel-enter" aria-labelledby="fundTitle">
+          <div class="card">
+            <div class="card-title" id="fundTitle">Finalise &amp; Fund</div>
+
+            @if (error()) {
+              <div class="error-banner" role="alert">
+                <div class="error-title">Unable to create deposit</div>
+                <div>{{ error() }}</div>
+              </div>
+            }
+
+            <label class="field" for="fdTitle">
+              <div class="field-label">
+                <span>Deposit Title</span>
+                <span class="field-hint">{{ titleCount() }} / 40</span>
+              </div>
+              <input id="fdTitle" type="text" class="input" formControlName="title" placeholder="e.g. School Fees Q4, Emergency Reserve" maxlength="40" />
+            </label>
+
+            <div class="field">
+              <div class="field-label">
+                <span>Source Account</span>
+                <span class="field-hint">Account to be debited</span>
+              </div>
+              <div class="source-accounts" role="radiogroup" aria-label="Source account">
+                @for (account of accounts; track account.id) {
+                  <button
+                    type="button"
+                    class="source-account"
+                    role="radio"
+                    [class.active]="form.controls.sourceAccountId.value === account.id"
+                    [attr.aria-checked]="form.controls.sourceAccountId.value === account.id"
+                    (click)="selectAccount(account.id)">
+                    <span>
+                      <strong>{{ account.name }}</strong>
+                      <small>{{ account.nuban }}</small>
+                    </span>
+                    <span class="source-balance">{{ formatCurrency(account.balance) }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="liquidity-warning">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+              <div class="liquidity-warning-text">
+                <strong>Lock-in Notice</strong>
+                Once created, this deposit cannot be partially withdrawn. Early termination may forfeit up to 50% of accrued interest.
+              </div>
+            </div>
+
+            <label class="demo-toggle">
+              <input type="checkbox" formControlName="simulateError" />
+              <span>Simulate server error (demo only)</span>
+            </label>
+
+            <div class="actions-row">
+              <app-button label="Back" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="goToStep(2)" />
+              <app-button
+                label="Create Fixed Deposit"
+                theme="secondary"
+                variant="dark"
+                fill="block"
+                size="medium"
+                [loading]="isSubmitting()"
+                [disabled]="!canSubmit()"
+                (clicked)="submit()" />
+            </div>
+          </div>
+        </section>
+      } @else {
+        <section class="step-panel" animate.enter="panel-enter" aria-labelledby="successTitle">
+          <div class="card success-card">
+            <div class="success-icon" aria-hidden="true">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <div class="success-eyebrow">Deposit Created</div>
+            <h2 class="success-title" id="successTitle">You're <em>booked.</em></h2>
+            <p class="success-text">Your fixed deposit has been created successfully. Here's everything at a glance.</p>
+            <div class="success-ref">{{ successRef() }}</div>
+            <div class="success-summary">
+              <div class="detail-row"><span class="detail-row-label">Title</span><span class="detail-row-value">{{ form.controls.title.value }}</span></div>
+              <div class="detail-row"><span class="detail-row-label">Principal</span><span class="detail-row-value mono">{{ formatCurrency(form.controls.amount.value) }}</span></div>
+              <div class="detail-row"><span class="detail-row-label">Maturity</span><span class="detail-row-value">{{ projection().maturityDate }}</span></div>
+              <div class="detail-row"><span class="detail-row-label">Net Interest</span><span class="detail-row-value mono credit">+ {{ formatCurrency(projection().net) }}</span></div>
+            </div>
+            <div class="actions-row centered">
+              <app-button label="Back to Fixed Deposits" theme="secondary" variant="dark" fill="block" size="medium" (clicked)="backToDeposits()" />
+            </div>
+          </div>
+        </section>
+      }
+    </div>
+
+    <aside class="summary-card" aria-label="Live deposit summary">
+      <div class="summary-label">Live Estimate</div>
+      <div class="summary-amount">
+        <span class="currency">₦</span>{{ formatWhole(projection().atMaturity) }}<span class="kobo">{{ formatKobo(projection().atMaturity) }}</span>
+      </div>
+      <p>{{ methodLabel(form.controls.method.value) }} payout · {{ projection().annualRate.toFixed(2) }}% p.a.</p>
+      <div class="detail-row"><span class="detail-row-label">Source</span><span class="detail-row-value">{{ selectedAccount().name }}</span></div>
+      <div class="detail-row"><span class="detail-row-label">Balance</span><span class="detail-row-value mono">{{ formatCurrency(selectedAccount().balance) }}</span></div>
+      <div class="detail-row"><span class="detail-row-label">Maturity</span><span class="detail-row-value">{{ projection().maturityDate }}</span></div>
+    </aside>
+  </div>
+
+  @if (toast()) {
+    <div class="toast" role="status" aria-live="polite">{{ toast() }}</div>
+  }
+</div>

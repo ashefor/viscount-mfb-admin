@@ -1,0 +1,168 @@
+<div class="content">
+  <div class="page-head">
+    <div class="page-head-left">
+      <vmb-page-eyebrow [label]="totalPending() + ' Transfers Awaiting Your Action'" />
+      <h1 class="page-title">Transfer <em>approvals</em></h1>
+      <p class="page-sub">Review and authorise transfers initiated by your team. Internal transfers settle instantly within Viscount; external transfers route through NIP to other banks.</p>
+    </div>
+  </div>
+
+  <section class="approval-shell">
+    <ng-template #internalLabel>Internal <span class="count">{{ counts().internal }}</span></ng-template>
+    <ng-template #externalLabel>External <span class="count">{{ counts().external }}</span></ng-template>
+    <vmb-tabs [activeTabId]="direction()" (activeTabIdChange)="setDirection($event)">
+      <vmb-tab id="internal" [label]="internalLabel" />
+      <vmb-tab id="external" [label]="externalLabel" />
+    </vmb-tabs>
+
+    <div class="stat-strip">
+      <div class="stat-cell">
+        <span class="stat-label">Pending {{ direction() === 'internal' ? 'Internal' : 'External' }}</span>
+        <strong><span class="accent-gold">{{ directionStats().count }}</span> <small>transfers</small></strong>
+        @if (direction() === 'external') {
+          <span class="stat-note">{{ directionStats().urgent }} urgent · {{ directionStats().count - directionStats().urgent }} routine</span>
+        }
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label">Pending Volume</span>
+        <strong><span class="currency">₦</span>{{ amountParts(directionStats().total).whole }}<small>.{{ amountParts(directionStats().total).kobo }}</small></strong>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label">Settlement</span>
+        <strong><span class="settlement">{{ direction() === 'internal' ? 'Instant' : 'Instant' }}</span> <small>{{ direction() === 'internal' ? 'on approval' : 'via NIP' }}</small></strong>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <label class="search-wrap">
+        <span class="sr-only">Search approvals</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+        <input type="search" placeholder="Search by ID, beneficiary, initiator..." [value]="direction() === 'internal' ? internalSearch() : externalSearch()" (input)="onSearch($event)" />
+      </label>
+      <label>
+        <span class="sr-only">Sort approvals</span>
+        <select class="sort-select" [value]="direction() === 'internal' ? internalSort() : externalSort()" (change)="onSort($event)">
+          <option value="oldest">Oldest first</option>
+          <option value="newest">Newest first</option>
+          <option value="amount-desc">Highest amount</option>
+          <option value="amount-asc">Lowest amount</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="queue-count">Showing <strong>{{ visibleApprovals().length }}</strong> of <strong>{{ directionStats().count }}</strong> pending {{ direction() }} transfers</div>
+
+    <div class="transfer-list">
+      @for (approval of visibleApprovals(); track approval.id) {
+        <button type="button" class="transfer-card" [class.urgent]="approval.urgent" (click)="openDialog(approval)">
+          <span class="direction-icon" [class.internal]="approval.direction === 'internal'" [class.external]="approval.direction === 'external'" aria-hidden="true">
+            @if (approval.direction === 'internal') {
+              <svg viewBox="0 0 24 24"><path d="M21 12H3" /><path d="M12 3v18" /><circle cx="12" cy="12" r="9" /></svg>
+            } @else {
+              <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
+            }
+          </span>
+          <span class="transfer-body">
+            <span class="transfer-id-row">
+              <span class="transfer-id">{{ approval.id }}</span>
+              <span class="transfer-tag" [class.internal]="approval.direction === 'internal'" [class.external]="approval.direction === 'external'">{{ approval.direction === 'internal' ? 'Internal' : 'External · NIP' }}</span>
+              @if (approval.urgent) {
+                <span class="urgent-tag">{{ slaLabel(approval) }}</span>
+              }
+            </span>
+            <span class="transfer-title">{{ approval.title }}</span>
+            <span class="transfer-meta">
+              <span>Initiated by {{ approval.initiator }}</span>
+              <span class="dot">·</span>
+              <span>To {{ approval.toNuban }} · {{ approval.toBank }}</span>
+              <span class="dot">·</span>
+              <span>{{ approval.age }}</span>
+            </span>
+          </span>
+          <span class="transfer-amount">
+            <strong><span class="currency">₦</span>{{ amountParts(approval.amount).whole }}<span class="kobo">.{{ amountParts(approval.amount).kobo }}</span></strong>
+            <span class="transfer-age" [class.urgent]="approval.urgent">{{ slaLabel(approval) }}</span>
+          </span>
+          <span class="transfer-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6" /></svg>
+          </span>
+        </button>
+      } @empty {
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">✓</div>
+          <h2>All caught <em>up</em></h2>
+          <p>No {{ direction() }} transfers waiting for your authorisation right now.</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (selectedApproval(); as approval) {
+    <div class="dialog-backdrop" (click)="closeDialog()" animate.enter="fade-enter" animate.leave="fade-leave"></div>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="approvalDialogTitle" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" animate.enter="dialog-enter" animate.leave="dialog-leave">
+      <header class="modal-head">
+        <div class="modal-id-block">
+          <div class="modal-id-row">
+            <span class="modal-id">{{ approval.id }}</span>
+            <span class="transfer-tag" [class.internal]="approval.direction === 'internal'" [class.external]="approval.direction === 'external'">{{ approval.direction === 'internal' ? 'Internal' : 'External · NIP' }}</span>
+          </div>
+          <h2 id="approvalDialogTitle" class="modal-title">{{ approval.title }}</h2>
+        </div>
+        <button type="button" class="modal-close" (click)="closeDialog()" aria-label="Close approval detail">×</button>
+      </header>
+
+      <div class="modal-body">
+        <div class="modal-amount">
+          <span>Transaction Amount</span>
+          <strong><span class="currency">₦</span>{{ amountParts(approval.amount).whole }}<small>.{{ amountParts(approval.amount).kobo }}</small></strong>
+        </div>
+
+        <div class="detail-section-label">From → To</div>
+        <div class="party-flow">
+          <div class="party-card">
+            <span>Debit From</span>
+            <strong>{{ approval.fromAccount }}</strong>
+            <small>{{ formatAccount(approval.fromNuban) }}</small>
+            <small>Viscount MFB</small>
+          </div>
+          <div class="flow-arrow" aria-hidden="true">→</div>
+          <div class="party-card">
+            <span>Credit To</span>
+            <strong>{{ approval.toName }}</strong>
+            <small>{{ formatAccount(approval.toNuban) }}</small>
+            <small>{{ approval.toBank }}</small>
+            <em>✓ NIBSS Verified</em>
+          </div>
+        </div>
+
+        <div class="detail-section-label">Transaction Details</div>
+        <div class="detail-block">
+          <div class="detail-row"><span>Initiator</span><strong>{{ approval.initiator }}</strong></div>
+          <div class="detail-row"><span>Narration</span><strong class="muted">{{ approval.narration }}</strong></div>
+          <div class="detail-row"><span>Subtotal</span><strong>{{ formatCurrency(approval.amount) }}</strong></div>
+          <div class="detail-row"><span>{{ feeLabel(approval) }}</span><strong>{{ formatCurrency(selectedFees().fee) }}</strong></div>
+          <div class="detail-row"><span>VAT</span><strong>{{ formatCurrency(selectedFees().vat) }}</strong></div>
+          <div class="detail-row total"><span>Total to debit</span><strong>{{ formatCurrency(selectedFees().total) }}</strong></div>
+          <div class="detail-row"><span>Initiated</span><strong>{{ approval.age }}</strong></div>
+        </div>
+
+        <div class="risk-note" role="note">
+          <span aria-hidden="true">!</span>
+          <p><strong>{{ riskTitle(approval) }}</strong> {{ riskBody(approval) }}</p>
+        </div>
+      </div>
+
+      <footer class="modal-foot">
+        <app-button label="Reject" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="reject()" />
+        <app-button label="Approve Transfer" theme="secondary" variant="dark" fill="block" size="medium" (clicked)="approve()" />
+      </footer>
+    </section>
+  }
+
+  @if (toast()) {
+    <div class="toast" role="status" aria-live="polite" animate.enter="toast-enter" animate.leave="toast-leave">
+      <span class="toast-icon" aria-hidden="true">✓</span>
+      <span>{{ toast() }}</span>
+    </div>
+  }
+</div>

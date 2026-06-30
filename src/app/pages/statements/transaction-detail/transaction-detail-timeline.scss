@@ -1,0 +1,20 @@
+.timeline { display: grid; gap: 0; }
+.timeline-step { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding-bottom: 18px; color: var(--ink-dim); }
+.timeline-step:last-child { padding-bottom: 0; }
+.timeline-step:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 28px; bottom: 2px; width: 1px; background: var(--line); }
+.timeline-dot { position: relative; z-index: 1; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(34,197,94,.35); background: rgba(34,197,94,.12); color: var(--green-soft); font-size: 11px; font-weight: 900; }
+.timeline-step.failed .timeline-dot { border-color: rgba(237,28,36,.35); background: rgba(237,28,36,.12); color: var(--red-soft); }
+.timeline-step strong { display: block; color: var(--white); font-size: 14px; }
+.timeline-step span { color: var(--ink-dim); font-size: 12px; }
+.demo-controls { display: grid; gap: 12px; padding: 16px; border: 1px dashed var(--line); border-radius: 16px; background: rgba(255,255,255,.025); }
+.demo-controls h2 { color: var(--ink-dim); font: 800 11px var(--ui); letter-spacing: .14em; text-transform: uppercase; }
+.demo-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.demo-tab { border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.04); color: var(--ink-dim); padding: 9px 12px; cursor: pointer; font-size: 12px; font-weight: 900; }
+.demo-tab.active, .demo-tab:focus-visible { outline: none; border-color: rgba(237,28,36,.45); background: rgba(237,28,36,.13); color: var(--white); }
+.toast { position: fixed; left: 50%; bottom: 28px; z-index: 70; display: flex; align-items: center; gap: 10px; transform: translateX(-50%); padding: 12px 16px; border: 1px solid rgba(34,197,94,.35); border-radius: 12px; background: rgba(14,24,55,.96); color: var(--white); box-shadow: 0 18px 50px rgba(0,0,0,.35); }
+.toast span { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--green); font-size: 12px; }
+.toast-enter { animation: toastIn .22s ease both; }
+.toast-leave { animation: toastOut .16s ease both; }
+@keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(8px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+@keyframes toastOut { from { opacity: 1; transform: translateX(-50%) translateY(0); } to { opacity: 0; transform: translateX(-50%) translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

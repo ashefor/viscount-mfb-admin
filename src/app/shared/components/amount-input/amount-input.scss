@@ -1,0 +1,102 @@
+:host {
+  display: block;
+}
+
+.amount-wrap {
+  position: relative;
+}
+
+.amount-input {
+  width: 100%;
+  padding: 22px 18px 22px 60px;
+  font-family: var(--ui);
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--vmb-control-text);
+  background: var(--vmb-control-bg);
+  border: 1.5px solid var(--vmb-control-border);
+  border-radius: 10px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition: all 0.22s ease;
+}
+
+.amount-input::placeholder {
+  color: var(--vmb-control-placeholder);
+}
+
+.amount-input:hover:not(:focus):not(:disabled):not([readonly]) {
+  border-color: var(--vmb-control-border-hover);
+}
+
+.amount-input:focus {
+  border-color: var(--vmb-control-focus-border);
+  box-shadow: var(--vmb-control-focus-shadow);
+}
+
+.amount-input.locked,
+.amount-input:disabled {
+  background: var(--vmb-control-disabled-bg);
+  border-color: var(--vmb-control-disabled-border);
+  color: var(--vmb-control-filled-text);
+  cursor: not-allowed;
+}
+
+.currency-prefix {
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--ui);
+  font-size: 26px;
+  color: var(--vmb-field-label-color);
+}
+
+.amount-preset {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.preset-chip {
+  padding: 7px 12px;
+  background: var(--vmb-control-bg);
+  border: 1px solid var(--vmb-control-border);
+  border-radius: 999px;
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vmb-field-label-color);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.preset-chip:hover:not(:disabled) {
+  border-color: var(--vmb-control-border-hover);
+  color: var(--vmb-control-text);
+}
+
+.preset-chip:focus-visible {
+  outline: none;
+  border-color: var(--vmb-control-focus-border);
+  box-shadow: var(--vmb-control-focus-shadow);
+}
+
+.preset-chip:disabled {
+  cursor: not-allowed;
+  color: var(--vmb-control-disabled-text);
+}
+
+@media (max-width: 640px) {
+  .amount-input {
+    font-size: 28px;
+    padding-left: 50px;
+  }
+
+  .currency-prefix {
+    left: 18px;
+    font-size: 22px;
+  }
+}

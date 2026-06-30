@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -16,6 +17,9 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { isString } from '@core/utils/check-types';
+
+export type OtpInputVariant = 'light' | 'dark';
+export type OtpInputSize = 'sm' | 'md' | 'lg';
 
 @Component({
   selector: 'vmb-otp-input',
@@ -34,11 +38,14 @@ import { isString } from '@core/utils/check-types';
 export class OtpInputComponent implements ControlValueAccessor, OnChanges {
   length = input<number>(6);
   label = input<string>('Activation Code');
-  cellStyle = input<string | null>(null);
+  variant = input<OtpInputVariant>('light');
+  size = input<OtpInputSize>('md');
+  error = input(false, { transform: booleanAttribute });
+  disabled = input(false, { transform: booleanAttribute });
   /** Accessible label for screen readers */
   ariaLabel = input<string>('One-time code');
 
-   labelSuffix = input<string | TemplateRef<any>>('');
+  labelSuffix = input<string | TemplateRef<unknown>>('');
   protected readonly labelSuffixTemplate = computed<TemplateRef<unknown> | null>(() => {
     const h = this.labelSuffix();
     return typeof h !== 'string' ? h : null;
@@ -49,15 +56,19 @@ export class OtpInputComponent implements ControlValueAccessor, OnChanges {
 
   @ViewChildren('cell') cellRefs!: QueryList<ElementRef<HTMLInputElement>>;
 
-  protected readonly cells = signal<string[]>([]);
-  protected readonly hasError = signal<boolean>(false);
+  protected readonly cells = signal<string[]>(Array(this.length()).fill(''));
+  protected readonly shakeError = signal<boolean>(false);
+  protected readonly formDisabled = signal(false);
+  protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  protected readonly hasError = computed(() => this.error() || this.shakeError());
+  protected readonly gridTemplateColumns = computed(() => `repeat(${this.length()}, minmax(0, 1fr))`);
 
   private onChange: (v: string) => void = () => {};
   private onTouched: () => void = () => {};
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['length']) {
-      this.cells.set(Array(this.length()).fill(''));
+      this.resizeCells();
     }
     if (changes['error'] && changes['error'].currentValue === true) {
       this.triggerShake();
@@ -78,12 +89,12 @@ export class OtpInputComponent implements ControlValueAccessor, OnChanges {
     this.onTouched = fn;
   }
 
-  setDisabledState(): void {}
-
   protected onCellInput(event: Event, index: number): void {
+    if (this.isDisabled()) return;
+
     const input = event.target as HTMLInputElement;
     const rawVal = input.value.replace(/\D/g, '');
-    const val = rawVal.slice(-1); // take only last digit typed
+    const val = rawVal.slice(-1);
     input.value = val;
 
     const updated = [...this.cells()];
@@ -98,6 +109,8 @@ export class OtpInputComponent implements ControlValueAccessor, OnChanges {
   }
 
   protected onCellKeydown(event: KeyboardEvent, index: number): void {
+    if (this.isDisabled()) return;
+
     if (event.key === 'Backspace' && !this.cells()[index] && index > 0) {
       const updated = [...this.cells()];
       updated[index - 1] = '';
@@ -108,6 +121,8 @@ export class OtpInputComponent implements ControlValueAccessor, OnChanges {
   }
 
   protected onCellPaste(event: ClipboardEvent, index: number): void {
+    if (this.isDisabled()) return;
+
     event.preventDefault();
     const paste = (event.clipboardData?.getData('text') ?? '')
       .replace(/\D/g, '')
@@ -133,7 +148,12 @@ export class OtpInputComponent implements ControlValueAccessor, OnChanges {
   }
 
   focusFirst(): void {
+    if (this.isDisabled()) return;
     this.focusCell(0);
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    this.formDisabled.set(isDisabled);
   }
 
   private focusCell(index: number): void {
@@ -152,7 +172,13 @@ export class OtpInputComponent implements ControlValueAccessor, OnChanges {
   }
 
   private triggerShake(): void {
-    this.hasError.set(true);
-    setTimeout(() => this.hasError.set(false), 500);
+    this.shakeError.set(true);
+    setTimeout(() => this.shakeError.set(false), 500);
+  }
+
+  private resizeCells(): void {
+    const nextLength = this.length();
+    const current = this.cells().slice(0, nextLength);
+    this.cells.set(current.concat(Array(Math.max(nextLength - current.length, 0)).fill('')));
   }
 }

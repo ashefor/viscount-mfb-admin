@@ -2,13 +2,14 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    DestroyRef,
     inject,
     OnInit,
     signal,
 } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { BreadcrumbService } from '@core/services/breadcrumb.service';
 import { AppButtonComponent } from '@shared/components/app-button/app-button';
 import { AppInputComponent } from '@shared/components/app-input/app-input';
@@ -42,16 +43,22 @@ export class CreateUserComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
   private readonly breadcrumbService = inject(BreadcrumbService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly selectedUserType = signal<UserTypeId | null>(null);
   protected readonly isSubmitting = signal(false);
   protected readonly isSuccess = signal(false);
   protected readonly successData = signal<SuccessData | null>(null);
+  private readonly existingEmails = [
+    'joshua.ogundare@viscount.ng',
+    'opeyemi.peter@viscount.ng',
+    'ganiyat.agboola@viscount.ng',
+  ];
 
   protected readonly form = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', [Validators.required, Validators.email, this.duplicateEmailValidator.bind(this)]],
     bvn: ['', [Validators.required, Validators.pattern(/^\d{11}$/)]],
-    phone: ['', [Validators.required, Validators.pattern(/^\+?[\d\s\-()]{7,}$/)]],
+    phone: ['', [Validators.required, Validators.pattern(/^\+234\s\d{3}\s\d{3}\s\d{4}$/)]],
   });
 
   protected readonly formValues = toSignal(this.form.valueChanges, {
@@ -95,6 +102,7 @@ export class CreateUserComponent implements OnInit {
       { label: 'User Management', route: '/users' },
       { label: 'Create User' },
     ]);
+    this.normaliseIdentityFields();
   }
 
   protected selectType(typeId: UserTypeId): void {
@@ -133,5 +141,35 @@ export class CreateUserComponent implements OnInit {
 
   protected goBack(): void {
     this.router.navigate(['/users']);
+  }
+
+  private duplicateEmailValidator(control: AbstractControl<string>): ValidationErrors | null {
+    return this.existingEmails.includes(control.value.toLowerCase().trim())
+      ? { duplicateEmail: true }
+      : null;
+  }
+
+  private normaliseIdentityFields(): void {
+    this.form.controls.email.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        const normalised = value.trim().toLowerCase();
+        if (normalised !== value) this.form.controls.email.setValue(normalised, { emitEvent: false });
+      });
+
+    this.form.controls.bvn.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        const normalised = value.replace(/\D/g, '').slice(0, 11);
+        if (normalised !== value) this.form.controls.bvn.setValue(normalised, { emitEvent: false });
+      });
+
+    this.form.controls.phone.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        const digits = value.replace(/\D/g, '').replace(/^234/, '').slice(0, 10);
+        const normalised = digits ? `+234 ${digits.slice(0, 3)}${digits.length > 3 ? ` ${digits.slice(3, 6)}` : ''}${digits.length > 6 ? ` ${digits.slice(6, 10)}` : ''}` : '';
+        if (normalised !== value) this.form.controls.phone.setValue(normalised, { emitEvent: false });
+      });
   }
 }

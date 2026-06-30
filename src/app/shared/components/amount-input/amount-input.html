@@ -1,0 +1,48 @@
+<div
+  class="vmb-control"
+  [class.variant-light]="variant() === 'light'"
+  [class.variant-dark]="variant() === 'dark'"
+  [class.is-disabled]="isDisabled()"
+  [class.is-locked]="isLocked()">
+  @if (label()) {
+  <label class="vmb-field-label" [for]="inputId">
+    <span>{{ label() }}</span>
+    @if (isString(labelHint())) {
+    <span class="vmb-field-hint">{{ labelHint() }}</span>
+    } @else {
+    <ng-container [ngTemplateOutlet]="labelHintTemplate()"></ng-container>
+    }
+  </label>
+  }
+
+  <div class="amount-wrap">
+    <span class="currency-prefix" aria-hidden="true">{{ currency() }}</span>
+    <input
+      [id]="inputId"
+      type="text"
+      class="amount-input"
+      [class.locked]="isLocked()"
+      [value]="displayValue()"
+      [readOnly]="isLocked()"
+      [disabled]="isDisabled()"
+      [placeholder]="placeholder()"
+      inputmode="decimal"
+      [attr.aria-describedby]="isString(labelHint()) && labelHint() ? inputId + '-hint' : null"
+      (input)="onInput($event)"
+      (blur)="onBlur()" />
+  </div>
+
+  @if (isString(labelHint()) && labelHint()) {
+  <div class="sr-only" [id]="inputId + '-hint'">{{ labelHint() }}</div>
+  }
+
+  @if (hasPresets()) {
+  <div class="amount-preset" aria-label="Quick amount options">
+    @for (preset of presets(); track preset) {
+    <button type="button" class="preset-chip" [disabled]="isDisabled()" (click)="selectPreset(preset)">
+      {{ formatPreset(preset) }}
+    </button>
+    }
+  </div>
+  }
+</div>

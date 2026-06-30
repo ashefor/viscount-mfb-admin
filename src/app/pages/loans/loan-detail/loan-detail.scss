@@ -1,0 +1,390 @@
+:host {
+  display: block;
+}
+
+.content {
+  padding: 28px 32px 40px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.top-back {
+  width: max-content;
+  margin-bottom: 20px;
+}
+
+.loan-panel-enter {
+  animation: loanFadeIn 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes loanFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.single-hero {
+  position: relative;
+  background: linear-gradient(135deg, #1e2e63 0%, #142347 55%, #0f1b42 100%);
+  border-radius: 16px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.single-hero.status-overdue {
+  border-color: rgba(237, 28, 36, 0.4);
+  background: linear-gradient(135deg, #2a1825 0%, #1f152e 55%, #140c20 100%);
+}
+
+.single-hero::after {
+  content: 'V';
+  position: absolute;
+  bottom: -90px;
+  right: 30px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 340px;
+  font-weight: 700;
+  color: rgba(237, 28, 36, 0.06);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.single-hero-top,
+.single-hero-title-group,
+.detail-head,
+.progress-dates,
+.schedule-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.single-hero-top,
+.single-hero-stats {
+  position: relative;
+  z-index: 1;
+}
+
+.single-hero-title-group {
+  justify-content: flex-start;
+}
+
+.single-hero-name {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--white);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.single-hero-ref,
+.hero-stat-sub,
+.schedule-sub,
+.schedule-split,
+.schedule-meta,
+.mini-label,
+.action-desc {
+  font-family: var(--ui);
+  font-size: 11px;
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+}
+
+.single-hero-ref {
+  margin-top: 6px;
+}
+
+.loan-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: rgba(237, 28, 36, 0.12);
+  border: 1px solid rgba(237, 28, 36, 0.25);
+  border-radius: 6px;
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--red-soft);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.loan-type-badge.tone-surecash {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.25);
+  color: #93c5fd;
+}
+
+.loan-type-badge.tone-collateral {
+  background: rgba(212, 168, 67, 0.12);
+  border-color: rgba(212, 168, 67, 0.25);
+  color: var(--gold);
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.status-chip .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+}
+
+.status-chip.status-active .dot {
+  background: var(--green);
+}
+
+.status-chip.status-overdue .dot {
+  background: var(--red);
+}
+
+.single-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+}
+
+.hero-stat {
+  padding: 0 24px;
+  border-right: 1px solid var(--line);
+}
+
+.hero-stat:first-child {
+  padding-left: 0;
+}
+
+.hero-stat:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.hero-stat-label,
+.mini-label {
+  font-family: var(--ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 8px;
+}
+
+.hero-stat-value {
+  font-family: var(--ui);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+
+.credit {
+  color: var(--green-soft) !important;
+}
+
+.debit {
+  color: var(--red-soft) !important;
+}
+
+.gold {
+  color: var(--gold) !important;
+}
+
+.single-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 24px;
+  align-items: start;
+}
+
+.detail-card,
+.standing-card {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+
+.detail-title {
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.detail-title::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: var(--red);
+}
+
+.detail-link {
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--red-soft);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.detail-link:focus-visible,
+.action-item:focus-visible {
+  outline: 2px solid rgba(237, 28, 36, 0.55);
+  outline-offset: 3px;
+}
+
+.progress-percent {
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--green-soft);
+}
+
+.mini-value {
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.right {
+  text-align: right;
+}
+
+.progress-bar {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 16px 0 10px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-soft), var(--green));
+  border-radius: 999px;
+}
+
+.progress-fill.status-overdue {
+  background: linear-gradient(90deg, var(--red-soft), var(--red));
+}
+
+.progress-fill.status-closed {
+  background: linear-gradient(90deg, var(--ink-faint), rgba(255, 255, 255, 0.3));
+}
+
+.progress-caption {
+  text-align: center;
+  font-family: var(--ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--green-soft);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.detail-rows {
+  display: grid;
+  gap: 14px;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  font-family: var(--body);
+  font-size: 13.5px;
+}
+
+.detail-row span {
+  color: var(--ink-dim);
+}
+
+.detail-row strong {
+  color: var(--white);
+  text-align: right;
+  font-family: var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loan-panel-enter {
+    animation: none;
+  }
+}
+
+@media (max-width: 1180px) {
+  .single-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .single-hero-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px 0;
+  }
+
+  .hero-stat:nth-child(2n) {
+    border-right: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .content {
+    padding: 20px 18px 40px;
+  }
+
+  .single-hero {
+    padding: 24px 22px;
+  }
+
+  .single-hero-top,
+  .single-hero-title-group,
+  .detail-row {
+    flex-direction: column;
+  }
+
+  .single-hero-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-stat {
+    padding: 12px 0;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .hero-stat:last-child {
+    border-bottom: none;
+  }
+
+  .detail-row strong {
+    text-align: left;
+  }
+}

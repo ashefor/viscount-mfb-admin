@@ -8,6 +8,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
+  OnDestroy,
   signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -46,10 +47,14 @@ export type ForgotStep = 'user_id' | 'reset' | 'success';
     ]),
   ],
 })
-export class ForgotPassword {
+export class ForgotPassword implements OnDestroy {
   protected readonly currentStep = signal<ForgotStep>('user_id');
 
   private readonly router = inject(Router);
+
+  ngOnDestroy(): void {
+    // this.s
+  }
 
   stepState(num: 1 | 2): 'active' | 'complete' | 'inactive' {
     const step = this.currentStep();

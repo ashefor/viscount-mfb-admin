@@ -4,7 +4,12 @@
       @if (eyebrow()) {
         <div class="modal-eyebrow" [style.color]="eyebrowColor() || null">{{ eyebrow() }}</div>
       }
-      <h2 class="modal-title" [innerHTML]="title()"></h2>
+      <h2 class="modal-title">
+        {{ title() }}
+        @if (titleEmphasis()) {
+          <em>{{ titleEmphasis() }}</em>
+        }
+      </h2>
     </div>
     <button
       type="button"

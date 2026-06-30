@@ -1,0 +1,58 @@
+.panel-enter {
+  animation: fadeIn 0.3s ease both;
+}
+
+.toast-enter {
+  animation: toastIn 0.24s ease both;
+}
+
+.toast-leave {
+  animation: toastOut 0.18s ease both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes toastOut {
+  from { opacity: 1; transform: translateX(-50%) translateY(0); }
+  to { opacity: 0; transform: translateX(-50%) translateY(20px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-enter,
+  .toast-enter,
+  .toast-leave {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .content {
+    padding: 24px 18px 44px;
+  }
+
+  .page-head,
+  .field-label {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .stepper {
+    gap: 4px;
+  }
+
+  .step-label {
+    font-size: 9px;
+  }
+
+  .section {
+    padding: 22px 18px;
+  }
+}

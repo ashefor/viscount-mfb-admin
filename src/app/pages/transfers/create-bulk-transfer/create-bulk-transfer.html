@@ -1,0 +1,425 @@
+<div class="content" [formGroup]="form">
+  <div class="page-head">
+    <div class="page-head-left">
+      <vmb-page-eyebrow label="New Bulk Transfer" />
+      <h1 class="page-title">Create a <em>batch</em></h1>
+      <p class="page-sub">
+        Upload a spreadsheet to disburse to many recipients at once. Each row in your file is one
+        transfer - mix internal Viscount transfers and external Nigerian bank transfers in the same batch.
+      </p>
+    </div>
+    <div class="page-actions">
+      <app-button
+        label="Back to list"
+        theme="neutral"
+        variant="dark"
+        fill="outline"
+        size="medium"
+        [showIcon]="true"
+        iconPosition="before"
+        (clicked)="cancel()">
+        <svg icon width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+      </app-button>
+    </div>
+  </div>
+
+  <div class="stepper" aria-label="Batch creation steps">
+    <div class="stepper-step" [class.active]="!stepOneDone()" [class.done]="stepOneDone()">
+      <div class="step-dot">
+        @if (stepOneDone()) {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        } @else {
+          1
+        }
+      </div>
+      <div class="step-label">Source &amp; Upload</div>
+    </div>
+    <div class="step-line" [class.done]="stepOneDone()" aria-hidden="true"></div>
+    <div class="stepper-step" [class.active]="stepTwoActive()" [class.done]="stepTwoDone()">
+      <div class="step-dot">
+        @if (stepTwoDone()) {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        } @else {
+          2
+        }
+      </div>
+      <div class="step-label">Preview</div>
+    </div>
+    <div class="step-line" [class.done]="stepTwoDone()" aria-hidden="true"></div>
+    <div class="stepper-step" [class.active]="stepThreeActive()">
+      <div class="step-dot">3</div>
+      <div class="step-label">Submit</div>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="uploadTitle">
+    <div class="section-head">
+      <div class="section-label"><span class="num">1</span> Step One</div>
+      <h2 class="section-title" id="uploadTitle">Source account &amp; <em>spreadsheet</em></h2>
+      <p class="section-deck">Choose the account that will be debited for the entire batch, then upload your transfer file.</p>
+    </div>
+
+    <label class="field" for="batchName">
+      <span class="field-label">
+        <span>Batch Name</span>
+        <span class="field-hint">For your records · 80 chars max</span>
+      </span>
+      <input
+        type="text"
+        class="input"
+        id="batchName"
+        formControlName="batchName"
+        placeholder="e.g. April 2026 Payroll, Q2 Vendor Settlement"
+        maxlength="80" />
+    </label>
+
+    <label class="field" for="sourceAccount">
+      <span class="field-label">
+        <span>Debit From</span>
+        <span class="field-hint">The account funding this batch</span>
+      </span>
+      <select class="select-input" id="sourceAccount" formControlName="sourceAccountId">
+        <option value="">Select source account...</option>
+        @for (account of accounts; track account.id) {
+          <option [value]="account.id">{{ account.label }} · {{ formatNuban(account.nuban) }}</option>
+        }
+      </select>
+    </label>
+
+    @if (selectedAccount(); as account) {
+      <div class="source-balance-display" aria-live="polite">
+        <div class="source-balance-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+            <line x1="12" y1="6" x2="12" y2="8" />
+            <line x1="12" y1="16" x2="12" y2="18" />
+          </svg>
+        </div>
+        <div class="source-balance-info">
+          <div class="source-balance-label">Available Balance</div>
+          <div class="source-balance-value">
+            <span class="currency">₦</span>{{ currencyWhole(account.balance) }}<span class="kobo">{{ currencyKobo(account.balance) }}</span>
+          </div>
+        </div>
+      </div>
+    }
+
+    <div class="field">
+      <div class="field-label">
+        <span>Required Columns</span>
+        <span class="field-hint">Header row must match exactly</span>
+      </div>
+      <div class="columns-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Column</th>
+              <th>Required</th>
+              <th>Format</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="col-name">account_number</code></td>
+              <td><span class="col-required yes">Required</span></td>
+              <td>10-digit NUBAN</td>
+              <td class="col-example">0234561789</td>
+            </tr>
+            <tr>
+              <td><code class="col-name">bank_code</code></td>
+              <td><span class="col-required yes">Required</span></td>
+              <td>CBN bank code or slug</td>
+              <td class="col-example">gtbank · 058</td>
+            </tr>
+            <tr>
+              <td><code class="col-name">amount</code></td>
+              <td><span class="col-required yes">Required</span></td>
+              <td>Naira, no commas</td>
+              <td class="col-example">125000.00</td>
+            </tr>
+            <tr>
+              <td><code class="col-name">type</code></td>
+              <td><span class="col-required yes">Required</span></td>
+              <td><code>internal</code> or <code>external</code></td>
+              <td class="col-example">external</td>
+            </tr>
+            <tr>
+              <td><code class="col-name">narration</code></td>
+              <td><span class="col-required yes">Required</span></td>
+              <td>Free text, 100 chars</td>
+              <td class="col-example">April salary - Joshua</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="type-explainer">
+        <div class="type-tile">
+          <span class="type-tile-pill internal">type = internal</span>
+          <div class="type-tile-text">
+            Use for transfers to <strong>another Viscount MFB account</strong>. Settles instantly within our ledger with
+            <strong>no NIP fees</strong>.
+          </div>
+        </div>
+        <div class="type-tile">
+          <span class="type-tile-pill external">type = external</span>
+          <div class="type-tile-text">
+            Use for transfers to <strong>any other Nigerian bank</strong>. Routes through NIBSS Instant Payment with the
+            <strong>standard NIP fee</strong> applied.
+          </div>
+        </div>
+      </div>
+
+      <div class="help-block">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <div>
+          <div class="help-block-title">Tips before uploading</div>
+          <div class="help-block-text">
+            Columns must appear in the order shown above with header names exactly matching:
+            <code>account_number</code>, <code>bank_code</code>, <code>amount</code>, <code>type</code>, <code>narration</code>.
+            The maximum is 1,000 rows per batch. Account names will be auto-resolved from NIBSS during preview.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">
+        <span>Upload Spreadsheet</span>
+        <span class="field-hint">.xlsx, .xls or .csv · Max 5MB · 1,000 rows</span>
+      </div>
+      <label class="upload-area" for="bulkFile" (dragover)="onDragOver($event)" (drop)="onDrop($event)">
+        <span class="upload-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </span>
+        <span class="upload-title">Drop your file here or click to browse</span>
+        <span class="upload-sub">Supports <strong>.xlsx, .xls, .csv</strong> · Up to 1,000 transfers per batch</span>
+      </label>
+      <input class="file-input" id="bulkFile" type="file" accept=".csv,.xls,.xlsx" (change)="onFileInput($event)" />
+      <a
+        class="template-link"
+        [href]="templateHref"
+        download="viscount-bulk-transfer-template.csv">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        Download CSV template with column headers
+      </a>
+
+      @if (uploadedFile(); as file) {
+        <div class="uploaded-file" animate.enter="panel-enter">
+          <div class="uploaded-file-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <polyline points="9 15 11 17 15 13" />
+            </svg>
+          </div>
+          <div class="uploaded-file-info">
+            <div class="uploaded-file-name">{{ file.name }}</div>
+            <div class="uploaded-file-meta">{{ formatSize(file) }} · {{ previewRows.length }} rows parsed · Review below</div>
+          </div>
+          <button type="button" class="file-remove" (click)="removeFile()" aria-label="Remove uploaded file">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (uploadedFile()) {
+    <section class="section preview-section shown" aria-labelledby="previewTitle" animate.enter="panel-enter">
+      <div class="section-head">
+        <div class="section-label"><span class="num">2</span> Step Two</div>
+        <h2 class="section-title" id="previewTitle">Review your <em>file</em></h2>
+        <p class="section-deck">
+          We parsed your file and ran each row through NIBSS for verification. Errors will be skipped - only valid rows are submitted.
+        </p>
+      </div>
+
+      <div class="preview-summary">
+        <div class="ps-cell">
+          <div class="ps-label">Total Rows</div>
+          <div class="ps-value">{{ previewRows.length }}</div>
+        </div>
+        <div class="ps-cell">
+          <div class="ps-label">Valid</div>
+          <div class="ps-value success">{{ validRows() }}</div>
+        </div>
+        <div class="ps-cell">
+          <div class="ps-label">Warnings</div>
+          <div class="ps-value warn">{{ warningRows() }}</div>
+        </div>
+        <div class="ps-cell">
+          <div class="ps-label">Errors</div>
+          <div class="ps-value error">{{ errorRows() }}</div>
+        </div>
+      </div>
+
+      <div class="preview-table-wrap">
+        <table class="preview-table">
+          <thead>
+            <tr>
+              <th class="row-num">#</th>
+              <th>Recipient</th>
+              <th>Account · Bank</th>
+              <th>Type</th>
+              <th class="right">Amount</th>
+              <th>Narration</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of previewRows; track row.id) {
+              <tr [class.warn]="row.status === 'warning'" [class.error]="row.status === 'error'">
+                <td class="row-num">{{ row.id }}</td>
+                <td [class.empty-name]="row.status === 'error'">{{ row.name }}</td>
+                <td><span class="nuban">{{ row.accountNumber }}</span> · {{ row.bank }}</td>
+                <td><span class="type-cell" [class.internal]="row.type === 'internal'" [class.external]="row.type === 'external'">{{ row.type }}</span></td>
+                <td class="amount">{{ formatCurrency(row.amount) }}</td>
+                <td class="narration">{{ row.narration }}</td>
+                <td>
+                  <span class="row-status" [class.valid]="row.status === 'valid'" [class.warn]="row.status === 'warning'" [class.error]="row.status === 'error'">
+                    <span class="pill-dot" aria-hidden="true"></span>
+                    {{ statusLabel(row.status) }}
+                  </span>
+                  @if (row.status !== 'valid') {
+                    <div class="row-error-msg">{{ row.note }}</div>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="help-block">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <div>
+          <div class="help-block-title">Error rows will be skipped</div>
+          <div class="help-block-text">
+            The <strong class="text-error">{{ errorRows() }} error</strong> in your file will be excluded from submission.
+            Only the <strong class="text-success">{{ validRows() }} valid</strong> and
+            <strong class="text-warning">{{ warningRows() }} warning</strong> rows will go forward.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section submit-section shown" aria-labelledby="submitTitle" animate.enter="panel-enter">
+      <div class="section-head">
+        <div class="section-label"><span class="num">3</span> Step Three</div>
+        <h2 class="section-title" id="submitTitle">Review &amp; <em>submit</em></h2>
+        <p class="section-deck">
+          Confirm the totals and submit this batch for approver authorisation. Nothing moves until an approver signs off.
+        </p>
+      </div>
+
+      <div class="submit-summary">
+        <div class="summary-row">
+          <span class="label">Batch name</span>
+          <span class="value">{{ form.controls.batchName.value || '—' }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">Source account</span>
+          <span class="value">{{ selectedAccount()?.label || '—' }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">Internal transfers</span>
+          <span class="value">{{ internalRows().length }} · {{ formatCurrency(internalTotal()) }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">External transfers</span>
+          <span class="value">{{ externalRows().length }} · {{ formatCurrency(externalTotal()) }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">NIP fees ({{ externalRows().length }} × ₦25)</span>
+          <span class="value">{{ formatCurrency(nipFees()) }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">VAT on fees</span>
+          <span class="value">{{ formatCurrency(vat()) }}</span>
+        </div>
+        <div class="summary-row total">
+          <span class="label">Total to debit</span>
+          <span class="value">{{ formatCurrency(totalDebit()) }}</span>
+        </div>
+      </div>
+
+      <div class="approval-notice">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+        <div>
+          <div class="title">Maker-Checker</div>
+          <div class="body">
+            As the Initiator, your submission moves this batch into <strong>Pending Approval</strong>.
+            A separate Approver must authorise before any money leaves your account.
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-actions">
+        <app-button label="Cancel" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="cancel()" />
+        <div class="spacer" aria-hidden="true"></div>
+        <app-button
+          label="Submit for Approval"
+          theme="secondary"
+          variant="dark"
+          fill="block"
+          size="medium"
+          [showIcon]="true"
+          iconPosition="after"
+          [loading]="isSubmitting()"
+          [disabled]="!canSubmit()"
+          (clicked)="submit()">
+          <svg icon width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </app-button>
+      </div>
+    </section>
+  }
+
+  @if (toast()) {
+    <div class="toast shown" role="status" aria-live="polite" animate.enter="toast-enter" animate.leave="toast-leave">
+      <span class="toast-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </span>
+      <span>{{ toast() }}</span>
+    </div>
+  }
+</div>

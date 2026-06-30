@@ -1,0 +1,115 @@
+.biller-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.biller-card,
+.package-card {
+  border: 1.5px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+}
+
+.biller-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 10px;
+}
+
+.biller-card:hover:not(.active),
+.package-card:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.biller-card.active,
+.package-card.active {
+  background: rgba(237, 28, 36, 0.06);
+  border-color: rgba(237, 28, 36, 0.45);
+  box-shadow: 0 0 0 3px rgba(237, 28, 36, 0.05);
+}
+
+.biller-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.package-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.package-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 10px;
+}
+
+.package-radio {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.package-card.active .package-radio {
+  border-color: var(--red);
+}
+
+.package-card.active .package-radio::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--red);
+  border-radius: 50%;
+}
+
+.package-amount {
+  font-family: var(--ui);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.package-amount .currency {
+  font-size: 11px;
+  color: var(--ink-dim);
+  margin-right: 2px;
+}
+
+.package-amount.open {
+  color: var(--ink-dim);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .biller-list {
+    grid-template-columns: 1fr;
+  }
+}

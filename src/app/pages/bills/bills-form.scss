@@ -1,0 +1,137 @@
+.field {
+  margin-bottom: 22px;
+}
+
+.field-label {
+  font-family: var(--ui);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 10px;
+}
+
+.field-hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input,
+.select {
+  width: 100%;
+  padding: 14px 46px 14px 16px;
+  font-family: var(--body);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  transition: all 0.22s ease;
+}
+
+.input.mono,
+.detail-row-value.mono,
+.summary-row-value.mono {
+  font-family: var(--ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.input::placeholder {
+  color: var(--ink-faint);
+}
+
+.input.valid {
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
+.input-validate-icon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: none;
+}
+
+.input-validate-icon.shown,
+.input-validate-icon.loading {
+  display: grid;
+}
+
+.input-validate-icon.shown {
+  color: var(--green-soft);
+}
+
+.input-validate-icon.loading {
+  color: var(--gold);
+}
+
+.input-validate-icon.loading svg {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.verified-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(34, 197, 94, 0.06);
+  border: 1px solid rgba(34, 197, 94, 0.25);
+  border-left: 3px solid var(--green);
+  border-radius: 8px;
+  margin-top: 12px;
+}
+
+.verified-icon {
+  width: 32px;
+  height: 32px;
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--green-soft);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.verified-title {
+  font-family: var(--ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--green-soft);
+}
+
+.verified-value {
+  font-family: var(--body);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--white);
+}
+
+.select {
+  appearance: none;
+  cursor: pointer;
+}
+
+.select option {
+  background: var(--navy-card);
+  color: var(--white);
+}

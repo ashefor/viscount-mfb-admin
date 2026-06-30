@@ -1,0 +1,165 @@
+<div class="content">
+  @if (displayTransaction(); as txn) {
+    <div class="page-head">
+      <div class="page-head-left">
+        <vmb-page-eyebrow [label]="heroEyebrow(txn)" />
+        <h1 class="page-title">Transaction <em>detail</em></h1>
+        <p class="page-sub">{{ txn.narration }} · {{ txn.dateLabel }}</p>
+      </div>
+      <div class="page-actions">
+        <app-button label="Print" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="action('Print')" />
+        <app-button label="Download" theme="secondary" variant="dark" fill="block" size="medium" (clicked)="action('Download Receipt')" />
+      </div>
+    </div>
+
+    <a class="back-btn" routerLink="/statements">← Back to Statement</a>
+
+    @if (txn.reversalMessage) {
+      <section class="reversal-notice" [class.failed]="txn.status === 'failed'">
+        <div class="reversal-icon" aria-hidden="true">↺</div>
+        <strong>{{ txn.reversalTitle }}</strong>
+        <p>{{ txn.reversalMessage }}</p>
+      </section>
+    }
+
+    <section class="hero" [class.credit]="txn.kind === 'credit'" [class.debit]="txn.kind === 'debit'" [class.reversed]="txn.status === 'reversed'" [class.failed]="txn.status === 'failed'">
+      <div class="hero-status" [class.success]="txn.status === 'successful'" [class.debit]="txn.kind === 'debit'" [class.reversed]="txn.status === 'reversed'" [class.failed]="txn.status === 'failed'" aria-hidden="true">
+        @if (txn.status === 'successful') { ✓ } @else if (txn.status === 'reversed') { ↺ } @else { ! }
+      </div>
+      <div class="hero-eyebrow">{{ heroEyebrow(txn) }}</div>
+      <div class="hero-amount">
+        <span class="hero-sign" [class.credit]="txn.kind === 'credit'" [class.debit]="txn.kind === 'debit'">{{ txn.kind === 'credit' ? '+' : '-' }}</span><span class="currency">₦</span>{{ amountParts(txn.amount).whole }}<span class="kobo">.{{ amountParts(txn.amount).kobo }}</span>
+      </div>
+      <p class="hero-narration">{{ txn.narration }}</p>
+      <div class="hero-meta-row">
+        <span>{{ txn.dateLabel }}</span>
+        <span class="divider"></span>
+        <span class="mono">{{ txn.reference }}</span>
+      </div>
+    </section>
+
+    <div class="quick-actions">
+      <button type="button" class="quick-action" (click)="action('Download Receipt')">
+        <span class="qa-icon red" aria-hidden="true">↓</span>
+        <strong>Download Receipt</strong>
+        <small>PDF · stamped</small>
+      </button>
+      <button type="button" class="quick-action" (click)="action('Share')">
+        <span class="qa-icon blue" aria-hidden="true">↗</span>
+        <strong>Share</strong>
+        <small>Email or copy link</small>
+      </button>
+      <button type="button" class="quick-action" (click)="action('Repeat Transfer')">
+        <span class="qa-icon gold" aria-hidden="true">↻</span>
+        <strong>Repeat Transfer</strong>
+        <small>Send again</small>
+      </button>
+      <button type="button" class="quick-action" (click)="action('Dispute')">
+        <span class="qa-icon green" aria-hidden="true">★</span>
+        <strong>Dispute</strong>
+        <small>Report an issue</small>
+      </button>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><h2>Sender &amp; Recipient</h2></div>
+      <div class="party-flow">
+        <div class="party">
+          <div class="party-head">
+            <div class="party-avatar sender" aria-hidden="true">{{ initials(senderName(txn)) }}</div>
+            <div>
+              <span>From</span>
+              <strong>{{ senderName(txn) }}</strong>
+            </div>
+          </div>
+          <div class="party-detail">
+            <div><span>Bank</span><strong>{{ senderBank(txn) }}</strong></div>
+            <div><span>Account</span><strong>{{ senderAccount(txn) }}</strong></div>
+          </div>
+        </div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="party">
+          <div class="party-head">
+            <div class="party-avatar receiver" aria-hidden="true">{{ initials(receiverName(txn)) }}</div>
+            <div>
+              <span>To</span>
+              <strong>{{ receiverName(txn) }}</strong>
+            </div>
+          </div>
+          <div class="party-detail">
+            <div><span>Bank</span><strong>{{ receiverBank(txn) }}</strong></div>
+            <div><span>Account</span><strong>{{ receiverAccount(txn) }}</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Transaction Details</h2></div>
+      <div class="detail-rows">
+        <div class="detail-row">
+          <span>Transaction Reference</span>
+          <strong class="mono">{{ txn.reference }} <button type="button" class="copy-btn" (click)="copy(txn.reference)" aria-label="Copy transaction reference">Copy</button></strong>
+        </div>
+        <div class="detail-row">
+          <span>Transaction ID</span>
+          <strong class="mono">{{ transactionId(txn) }} <button type="button" class="copy-btn" (click)="copy(transactionId(txn))" aria-label="Copy transaction ID">Copy</button></strong>
+        </div>
+        @if (txn.sessionId) {
+          <div class="detail-row">
+            <span>NIP Session ID</span>
+            <strong class="mono">{{ txn.sessionId }} <button type="button" class="copy-btn" (click)="copy(txn.sessionId)" aria-label="Copy NIP session ID">Copy</button></strong>
+          </div>
+        }
+        <div class="detail-row"><span>Type</span><strong [class.credit-text]="txn.kind === 'credit'" [class.debit-text]="txn.kind === 'debit'">{{ txn.kind === 'credit' ? 'Credit' : 'Debit' }}</strong></div>
+        <div class="detail-row"><span>Mode</span><strong><span class="mode-tag">{{ txn.mode }}</span></strong></div>
+        <div class="detail-row"><span>Status</span><strong><span class="status-chip" [class.success]="txn.status === 'successful'" [class.reversed]="txn.status === 'reversed'" [class.failed]="txn.status === 'failed'"><span class="dot"></span>{{ statusLabel(txn) }}</span></strong></div>
+        <div class="detail-row"><span>Date &amp; Time</span><strong class="mono">{{ txn.detailDate }}</strong></div>
+        <div class="detail-row"><span>Value Date</span><strong class="mono">{{ txn.valueDate }}</strong></div>
+        <div class="detail-row"><span>Narration</span><strong class="narration">{{ txn.narration }}</strong></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Amount &amp; Charges</h2></div>
+      <div class="charges-grid">
+        <div class="charge-cell"><span>Transaction Amount</span><strong>{{ formatCurrency(txn.amount) }}</strong></div>
+        <div class="charge-cell"><span>Fee</span><strong [class.free]="txn.fee === 0">{{ txn.fee ? formatCurrency(txn.fee) : 'FREE' }}</strong></div>
+        <div class="charge-cell"><span>VAT</span><strong [class.free]="txn.vat === 0">{{ txn.vat ? formatCurrency(txn.vat) : 'FREE' }}</strong></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Activity Timeline</h2></div>
+      <div class="timeline">
+        @for (step of txn.timeline; track step.title) {
+          <div class="timeline-step" [class.active]="step.active" [class.failed]="step.failed">
+            <span class="timeline-dot" aria-hidden="true">✓</span>
+            <div>
+              <strong>{{ step.title }}</strong>
+              <span>{{ step.time }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="demo-controls" aria-labelledby="demoControlsTitle">
+      <h2 id="demoControlsTitle">Demo · View transaction in different states</h2>
+      <div class="demo-tabs">
+        @for (demo of demoTransactions; track demo.id) {
+          <button type="button" class="demo-tab" [class.active]="selectedDemoId() === demo.id" (click)="selectDemo(demo.id)">
+            {{ demoLabel(demo) }}
+          </button>
+        }
+      </div>
+    </section>
+  }
+
+  @if (toast()) {
+    <div class="toast" role="status" aria-live="polite" animate.enter="toast-enter" animate.leave="toast-leave">
+      <span aria-hidden="true">✓</span>
+      <strong>{{ toast() }}</strong>
+    </div>
+  }
+</div>

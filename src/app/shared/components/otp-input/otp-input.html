@@ -1,18 +1,47 @@
-<div class="field-label">
-  <span>{{label()}}</span>
-  @if (isString(labelSuffix())) {
-  <span class="field-hint" [innerHTML]="labelSuffix()"></span>
-  } @else {
-  <ng-container [ngTemplateOutlet]="labelSuffixTemplate()"></ng-container>
+<div
+  class="vmb-control"
+  [class.variant-light]="variant() === 'light'"
+  [class.variant-dark]="variant() === 'dark'"
+  [class.size-sm]="size() === 'sm'"
+  [class.size-lg]="size() === 'lg'"
+  [class.is-disabled]="isDisabled()"
+  [class.is-invalid]="hasError()">
+  @if (label()) {
+  <div class="vmb-field-label">
+    <span>{{ label() }}</span>
+    @if (isString(labelSuffix())) {
+    <span class="vmb-field-hint">{{ labelSuffix() }}</span>
+    } @else {
+    <ng-container [ngTemplateOutlet]="labelSuffixTemplate()"></ng-container>
+    }
+  </div>
   }
-</div>
-<div class="code-wrap" [class.has-error]="hasError()" role="group" [attr.aria-label]="ariaLabel()">
-  @for (cell of cells(); track trackByIndex($index)) {
-  <input #cell type="text" class="code-cell" [style]="cellStyle()" [class.filled]="cells()[$index]"
-    [class.error]="hasError()" maxlength="1" inputmode="numeric"
-    [attr.autocomplete]="$index === 0 ? 'one-time-code' : null"
-    [attr.aria-label]="'Digit ' + ($index + 1) + ' of ' + length()" [value]="cells()[$index]"
-    (input)="onCellInput($event, $index)" (keydown)="onCellKeydown($event, $index)"
-    (paste)="onCellPaste($event, $index)" (blur)="onBlur()" />
-  }
+
+  <div
+    class="code-wrap"
+    [class.has-error]="hasError()"
+    [style.grid-template-columns]="gridTemplateColumns()"
+    role="group"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-invalid]="hasError()">
+    @for (cell of cells(); track trackByIndex($index)) {
+    <input
+      #cell
+      type="text"
+      class="code-cell"
+      [class.filled]="!!cells()[$index]"
+      [class.error]="hasError()"
+      maxlength="1"
+      inputmode="numeric"
+      [disabled]="isDisabled()"
+      [attr.autocomplete]="$index === 0 ? 'one-time-code' : null"
+      [attr.aria-label]="'Digit ' + ($index + 1) + ' of ' + length()"
+      [attr.aria-invalid]="hasError()"
+      [value]="cells()[$index]"
+      (input)="onCellInput($event, $index)"
+      (keydown)="onCellKeydown($event, $index)"
+      (paste)="onCellPaste($event, $index)"
+      (blur)="onBlur()" />
+    }
+  </div>
 </div>

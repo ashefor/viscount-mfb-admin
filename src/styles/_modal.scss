@@ -1,3 +1,27 @@
+.vmb-modal-backdrop {
+  background: rgba(5, 9, 26, 0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.vmb-modal-panel {
+  width: calc(100vw - 32px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cdk-overlay-pane.vmb-modal-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vmb-modal-panel .cdk-overlay-pane,
+.vmb-modal-panel > * {
+  max-width: 100%;
+}
+
 .modal-container {
   display: flex;
   flex-direction: column;

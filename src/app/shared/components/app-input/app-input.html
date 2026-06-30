@@ -1,50 +1,58 @@
-@if (label()) {
-<div class="field-label" [class.dark-label]="isDark()">
-  <span>{{ label() }}</span>
-  @if (isString(labelHint())) {
-  <span class="field-hint" [innerHTML]="labelHint()"></span>
-  } @else {
-  <ng-container [ngTemplateOutlet]="labelHintTemplate()"></ng-container>
-  }
-</div>
-}
-
-<div class="input-wrap">
-  @if (hasPrefixIcon()) {
-  <span class="input-icon input-icon-prefix locked" aria-hidden="true">
-    <vmb-svg-icon [name]="prefixIcon()" />
-  </span>
-  }
-
-  <input class="input" [class.variant-dark]="isDark()" [class.input-sm]="size() === 'sm'" [class.input-lg]="size() === 'lg'" [class.has-icon-right]="hasSuffixIcon()" [class.has-icon-left]="hasPrefixIcon()"
-    [type]="effectiveType()" [placeholder]="placeholder()" [disabled]="isDisabled()" [value]="internalValue()"
-    (input)="onInput($event)" (blur)="onBlur()" [attr.autocomplete]="isPassword() ? 'current-password' : null" />
-
-  @if (isPassword()) {
-  <button type="button" class="input-icon input-icon-suffix" (click)="togglePasswordVisibility()"
-    [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="showPassword()"
-    tabindex="0">
-    @if (showPassword()) {
-    <vmb-svg-icon name="eye-off-icon" />
+<div
+  class="vmb-control"
+  [class.variant-light]="!isDark()"
+  [class.variant-dark]="isDark()"
+  [class.size-sm]="size() === 'sm'"
+  [class.size-lg]="size() === 'lg'"
+  [class.is-disabled]="isDisabled()">
+  @if (label()) {
+  <div class="vmb-field-label">
+    <span>{{ label() }}</span>
+    @if (isString(labelHint())) {
+    <span class="vmb-field-hint">{{ labelHint() }}</span>
     } @else {
-    <vmb-svg-icon name="eye-icon" />
+    <ng-container [ngTemplateOutlet]="labelHintTemplate()"></ng-container>
     }
-  </button>
-  } @else if (hasSuffixIcon()) {
-  <span class="input-icon input-icon-suffix" [class.locked]="suffixIconLocked()" aria-hidden="true">
-    <vmb-svg-icon [name]="suffixIcon()" />
-  </span>
+  </div>
+  }
+
+  <div class="input-wrap">
+    @if (hasPrefixIcon()) {
+    <span class="input-icon input-icon-prefix locked" aria-hidden="true">
+      <vmb-svg-icon [name]="prefixIcon()" />
+    </span>
+    }
+
+    <input class="input" [class.input-sm]="size() === 'sm'" [class.input-lg]="size() === 'lg'" [class.has-icon-right]="hasSuffixIcon()" [class.has-icon-left]="hasPrefixIcon()"
+      [type]="effectiveType()" [placeholder]="placeholder()" [disabled]="isDisabled()" [value]="internalValue()"
+      (input)="onInput($event)" (blur)="onBlur()" [attr.autocomplete]="isPassword() ? 'current-password' : null" />
+
+    @if (isPassword()) {
+    <button type="button" class="input-icon input-icon-suffix" (click)="togglePasswordVisibility()"
+      [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="showPassword()"
+      tabindex="0">
+      @if (showPassword()) {
+      <vmb-svg-icon name="eye-off-icon" />
+      } @else {
+      <vmb-svg-icon name="eye-icon" />
+      }
+    </button>
+    } @else if (hasSuffixIcon()) {
+    <span class="input-icon input-icon-suffix" [class.locked]="suffixIconLocked()" aria-hidden="true">
+      <vmb-svg-icon [name]="suffixIcon()" />
+    </span>
+    }
+  </div>
+
+  @if (isPassword() && showPasswordStrength()) {
+  <div class="strength-bar" aria-hidden="true">
+    <div [class]="segmentClass(0)"></div>
+    <div [class]="segmentClass(1)"></div>
+    <div [class]="segmentClass(2)"></div>
+    <div [class]="segmentClass(3)"></div>
+  </div>
+  <div class="strength-label" [class.weak]="strength().level === 'weak'"
+    [class.medium]="strength().level === 'fair' || strength().level === 'good'"
+    [class.strong]="strength().level === 'strong'" aria-live="polite">{{ strength().label }}</div>
   }
 </div>
-
-@if (isPassword() && showPasswordStrength()) {
-<div class="strength-bar" aria-hidden="true">
-  <div [class]="segmentClass(0)"></div>
-  <div [class]="segmentClass(1)"></div>
-  <div [class]="segmentClass(2)"></div>
-  <div [class]="segmentClass(3)"></div>
-</div>
-<div class="strength-label" [class.weak]="strength().level === 'weak'"
-  [class.medium]="strength().level === 'fair' || strength().level === 'good'"
-  [class.strong]="strength().level === 'strong'" aria-live="polite">{{ strength().label }}</div>
-}

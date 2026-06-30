@@ -1,0 +1,76 @@
+:host {
+  display: block;
+  width: min(480px, calc(100vw - 32px));
+  margin-inline: auto;
+}
+
+.delete-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #1E2E63 0%, #142347 100%);
+  box-shadow: 0 40px 80px -20px rgba(0,0,0,0.7);
+}
+
+.modal-body {
+  padding: 28px 24px 22px;
+}
+
+.danger-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+  border: 1px solid rgba(237, 28, 36, 0.32);
+  border-radius: 50%;
+  background: rgba(237, 28, 36, 0.12);
+  color: var(--red);
+}
+
+.danger-icon svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.delete-copy {
+  margin-bottom: 2px;
+  text-align: center;
+}
+
+h2 {
+  margin: 0 0 8px;
+  color: var(--white);
+  font: 400 20px/1.15 var(--serif);
+}
+
+h2 em { color: var(--red-soft); font-style: italic; }
+
+p {
+  margin: 0;
+  color: var(--ink-dim);
+  font: 400 13.5px/1.5 var(--body);
+}
+
+strong { color: var(--white); }
+
+.modal-foot {
+  display: flex;
+  gap: 10px;
+  padding: 16px 24px 22px;
+  border-top: 1px solid var(--line);
+}
+
+.modal-foot app-button { flex: 1; }
+
+@media (max-width: 520px) {
+  .modal-foot { flex-direction: column; }
+}

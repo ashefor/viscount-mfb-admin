@@ -1,0 +1,242 @@
+<div class="content" [formGroup]="form">
+  <div class="page-head">
+    <div class="page-head-left">
+      <vmb-page-eyebrow label="Account History" />
+      <h1 class="page-title">Account <em>statement</em></h1>
+      <p class="page-sub">
+        Filter, search, and export your account transactions. Download official statements stamped with Viscount's regulatory credentials.
+      </p>
+    </div>
+    <div class="page-actions">
+      <app-button
+        label="Print"
+        theme="neutral"
+        variant="dark"
+        fill="outline"
+        size="medium"
+        [showIcon]="true"
+        iconPosition="before"
+        (clicked)="print()">
+        <svg icon width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 6 2 18 2 18 9" />
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+          <rect x="6" y="14" width="12" height="8" />
+        </svg>
+      </app-button>
+      <div class="export-menu-wrap">
+        <app-button
+          label="Export Statement"
+          theme="secondary"
+          variant="dark"
+          fill="block"
+          size="medium"
+          [showIcon]="true"
+          iconPosition="before"
+          (clicked)="toggleExport()">
+          <svg icon width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+        </app-button>
+
+        @if (exportOpen()) {
+          <div class="export-menu" role="menu" animate.enter="menu-enter" animate.leave="menu-leave">
+            @for (option of exportOptions; track option.id) {
+              <button type="button" class="export-item" role="menuitem" (click)="export(option.id)">
+                <span class="export-icon" [class]="option.tone" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                </span>
+                <span class="export-label">
+                  <span class="export-name">{{ option.name }}</span>
+                  <span class="export-desc">{{ option.description }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <section class="filter-bar">
+    <div class="filter-row">
+      <label class="filter-group">
+        <span class="filter-label">Account</span>
+        <select class="filter-select" formControlName="account">
+          <option value="main">Main — Savings · 5112 600 042</option>
+          <option value="current">Business — Current · 5112 600 891</option>
+          <option value="target">Target — School Fees · 5112 600 117</option>
+          <option value="all">All Accounts</option>
+        </select>
+      </label>
+      <label class="filter-group">
+        <span class="filter-label">From</span>
+        <input type="date" class="filter-input" formControlName="fromDate" />
+      </label>
+      <label class="filter-group">
+        <span class="filter-label">To</span>
+        <input type="date" class="filter-input" formControlName="toDate" />
+      </label>
+      <label class="filter-group">
+        <span class="filter-label">Type</span>
+        <select class="filter-select" formControlName="type">
+          <option value="all">All transactions</option>
+          <option value="credit">Credits only</option>
+          <option value="debit">Debits only</option>
+          <option value="bill">Bill payments</option>
+          <option value="charge">Charges &amp; fees</option>
+        </select>
+      </label>
+      <div class="filter-group apply-group">
+        <span class="filter-label hidden">Apply</span>
+        <app-button label="Apply" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="applyFilters()" />
+      </div>
+    </div>
+
+    <div class="date-presets" aria-label="Date presets">
+      @for (preset of datePresets; track preset) {
+        <button type="button" class="date-chip" [class.active]="activePreset() === preset" (click)="setPreset(preset)">
+          {{ presetLabel(preset) }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="statement-meta" aria-label="Statement summary">
+    <div class="meta-cell hero">
+      <div class="meta-label">Account Holder</div>
+      <div class="meta-value">
+        Opeyemi Peter Olatubora
+        <span class="sub">Main — Savings · NUBAN 5112 600 042 · Viscount MFB</span>
+      </div>
+    </div>
+    <div class="meta-cell">
+      <div class="meta-label">Period</div>
+      <div class="meta-value">01 — 23 Apr</div>
+      <div class="meta-value sub">2026 · 23 days</div>
+    </div>
+    <div class="meta-cell">
+      <div class="meta-label">Opening Balance</div>
+      <div class="meta-value mono">₦763,920.15</div>
+    </div>
+    <div class="meta-cell">
+      <div class="meta-label">Total Credits</div>
+      <div class="meta-value mono meta-credit">+ {{ formatCurrency(creditTotal()) }}</div>
+      <div class="meta-value sub">{{ visibleTransactions().length }} transactions</div>
+    </div>
+    <div class="meta-cell">
+      <div class="meta-label">Total Debits</div>
+      <div class="meta-value mono meta-debit">- {{ formatCurrency(debitTotal()) }}</div>
+      <div class="meta-value sub">{{ visibleTransactions().length }} transactions</div>
+    </div>
+  </section>
+
+  <section class="table-wrap">
+    <div class="table-head">
+      <div>
+        <div class="table-head-title">Transactions</div>
+        <div class="table-head-count">Showing <strong>1-{{ visibleTransactions().length }}</strong> of <strong>{{ visibleTransactions().length }}</strong> transactions</div>
+      </div>
+      <div class="table-actions">
+        <input type="search" class="search-input" formControlName="search" placeholder="Search description or reference..." />
+        <app-button label="Reset Filters" theme="neutral" variant="dark" fill="outline" size="small" (clicked)="clearFilters()" />
+      </div>
+    </div>
+
+    @if (visibleTransactions().length) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="date-col">Date</th>
+              <th>Description</th>
+              <th class="ref-col">Reference</th>
+              <th class="right amount-col">Amount</th>
+              <th class="right balance-col">Balance</th>
+              <th class="status-col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (group of groupedTransactions(); track group.label) {
+              <tr class="day-group-row">
+                <td colspan="6">
+                  {{ group.label }}
+                  <span class="day-count">{{ group.rows.length }} transactions</span>
+                  <span class="day-totals">
+                    <span class="cred">+ {{ formatCurrency(group.credits) }}</span>
+                    <span class="deb">- {{ formatCurrency(group.debits) }}</span>
+                  </span>
+                </td>
+              </tr>
+              @for (transaction of group.rows; track transaction.id; let i = $index) {
+                <tr class="txn-row" [routerLink]="['/statements/transactions', transaction.id]" tabindex="0">
+                  <td class="td-date">{{ rowDate(transaction) }}<span class="time">{{ rowTime(transaction) }}</span></td>
+                  <td class="td-desc">
+                    <div class="td-desc-inner">
+                      <div class="txn-badge" [class.credit]="transaction.kind === 'credit'" [class.debit]="transaction.kind === 'debit'" aria-hidden="true">
+                        @if (transaction.kind === 'credit') {
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="7" y1="17" x2="17" y2="7" />
+                            <polyline points="7 7 17 7 17 17" />
+                          </svg>
+                        } @else {
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="17" y1="7" x2="7" y2="17" />
+                            <polyline points="17 17 7 17 7 7" />
+                          </svg>
+                        }
+                      </div>
+                      <div class="td-desc-body">
+                        <div class="td-desc-title">{{ transaction.narration }}</div>
+                        <div class="td-desc-sub">{{ transaction.mode }} · {{ transaction.counterpartyName }} · {{ transaction.counterpartyBank }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="td-ref">{{ transaction.reference }}</td>
+                  <td class="right td-amount" [class.credit]="transaction.kind === 'credit'" [class.debit]="transaction.kind === 'debit'">
+                    {{ transaction.kind === 'credit' ? '+' : '-' }} {{ formatCurrency(transaction.amount) }}
+                  </td>
+                  <td class="right td-balance">{{ formatCurrency(balanceAfter(i)) }}</td>
+                  <td class="td-status">
+                    <span class="chip" [class.completed]="transaction.status === 'successful'" [class.reversed]="transaction.status === 'reversed'" [class.failed]="transaction.status === 'failed'">
+                      {{ statusLabel(transaction.status) }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <div class="empty-title">No transactions found</div>
+        <div class="empty-sub">Try adjusting your filters or search query.</div>
+      </div>
+    }
+
+    <div class="pagination">
+      <div class="pagination-info">
+        Showing <strong>1</strong> to <strong>{{ visibleTransactions().length }}</strong> of <strong>{{ visibleTransactions().length }}</strong> results
+      </div>
+      <div class="pagination-controls">
+        <button class="page-btn" type="button" disabled aria-label="Previous page">‹</button>
+        <button class="page-btn active" type="button" aria-current="page">1</button>
+        <button class="page-btn" type="button" disabled aria-label="Next page">›</button>
+      </div>
+    </div>
+  </section>
+
+  @if (toast()) {
+    <div class="toast" role="status" aria-live="polite" animate.enter="toast-enter" animate.leave="toast-leave">{{ toast() }}</div>
+  }
+</div>

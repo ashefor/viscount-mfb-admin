@@ -98,6 +98,135 @@
   outline: none;
 }
 
+.sb-accordion {
+  display: grid;
+  gap: 6px;
+}
+
+.sb-accordion-trigger {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.sb-accordion .sb-accordion-trigger.active {
+  background: rgba(255,255,255,0.035);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.sb-accordion .sb-accordion-trigger.active::before {
+  content: none;
+}
+
+.sb-accordion-trigger span {
+  flex: 1;
+}
+
+.sb-chevron {
+  margin-left: auto;
+  color: var(--ink-faint);
+  opacity: 0.75;
+  transition: transform 0.2s ease;
+}
+
+.sb-accordion.open .sb-chevron {
+  transform: rotate(180deg);
+  color: var(--gold-soft);
+  opacity: 1;
+}
+
+.sb-submenu {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  margin: -1px 0 4px;
+  padding: 3px 0 3px 31px;
+}
+
+.sb-submenu::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 7px;
+  bottom: 7px;
+  width: 1px;
+  background: rgba(255,255,255,0.08);
+}
+
+.sb-subitem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  color: var(--ink-dim);
+  font-family: var(--ui);
+  font-size: 12.75px;
+  font-weight: 500;
+  text-decoration: none;
+  outline: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.sb-subitem::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  width: 9px;
+  height: 1px;
+  background: rgba(255,255,255,0.12);
+}
+
+.sb-subitem:hover,
+.sb-subitem.active {
+  background: rgba(255,255,255,0.04);
+  color: var(--white);
+}
+
+.sb-submenu .sb-subitem.active {
+  background: linear-gradient(135deg, rgba(237, 28, 36, 0.14), rgba(237, 28, 36, 0.045));
+  color: var(--white);
+  font-weight: 700;
+}
+
+.sb-submenu .sb-subitem.active::before {
+  left: -31px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  height: auto;
+  border-radius: 0 3px 3px 0;
+  background: var(--red);
+  box-shadow: 0 0 10px rgba(237, 28, 36, 0.45);
+}
+
+.sb-subitem:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.sb-submenu-enter {
+  animation: sbSubmenuIn 0.18s ease both;
+}
+
+.sb-submenu-leave {
+  animation: sbSubmenuOut 0.12s ease both;
+}
+
+@keyframes sbSubmenuIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sbSubmenuOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-4px); }
+}
+
 .sb-item:hover {
   background: rgba(255,255,255,0.04);
   color: var(--white);
@@ -134,6 +263,41 @@
 .sb-item.active svg {
   opacity: 1;
   color: var(--red);
+}
+
+.sb-accordion .sb-accordion-trigger.active {
+  background: rgba(255,255,255,0.035);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.sb-accordion .sb-accordion-trigger.active::before {
+  content: none;
+}
+
+.sb-accordion .sb-accordion-trigger.active svg {
+  color: currentColor;
+}
+
+.sb-accordion .sb-accordion-trigger.active .sb-chevron {
+  color: var(--gold-soft);
+}
+
+.sb-submenu .sb-subitem.active {
+  background: linear-gradient(135deg, rgba(237, 28, 36, 0.14), rgba(237, 28, 36, 0.045));
+  color: var(--white);
+  font-weight: 700;
+}
+
+.sb-submenu .sb-subitem.active::before {
+  left: -31px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  height: auto;
+  border-radius: 0 3px 3px 0;
+  background: var(--red);
+  box-shadow: 0 0 10px rgba(237, 28, 36, 0.45);
 }
 
 .badge-count {

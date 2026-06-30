@@ -15,6 +15,7 @@ import {
 export class Modal {
   eyebrow = input<string>('');
   title = input<string>('');
+  titleEmphasis = input<string>('');
   eyebrowColor = input<string>('');
 
   closeRequested = output<void>();

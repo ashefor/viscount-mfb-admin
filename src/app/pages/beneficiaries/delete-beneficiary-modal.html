@@ -1,0 +1,18 @@
+<section class="delete-modal" role="dialog" aria-modal="true" aria-labelledby="deleteBeneficiaryTitle">
+  <div class="modal-body">
+    <div class="danger-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </div>
+    <div class="delete-copy">
+      <h2 id="deleteBeneficiaryTitle">Remove <em>beneficiary</em>?</h2>
+      <p>
+        You're about to remove <strong>{{ data.beneficiary.name }}</strong> from your list.
+        You can always add them again later.
+      </p>
+    </div>
+  </div>
+  <footer class="modal-foot">
+    <app-button label="Cancel" theme="neutral" variant="dark" fill="outline" size="small" (clicked)="close()" />
+    <app-button label="Yes, Remove" theme="primary" variant="dark" fill="block" size="small" (clicked)="confirm()" />
+  </footer>
+</section>

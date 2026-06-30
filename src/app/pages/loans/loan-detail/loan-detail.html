@@ -1,0 +1,220 @@
+<div class="content">
+  <div class="top-back">
+    <app-button
+      label="Back to Loans"
+      theme="neutral"
+      variant="dark"
+      fill="outline"
+      size="small"
+      [showIcon]="true"
+      iconPosition="before"
+      (clicked)="backToLoans()">
+      <svg icon width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12" />
+        <polyline points="12 19 5 12 12 5" />
+      </svg>
+    </app-button>
+  </div>
+
+  @if (loan(); as loan) {
+    <section
+      class="single-hero"
+      [class.status-overdue]="loan.status === 'overdue'"
+      aria-labelledby="loanDetailTitle"
+      animate.enter="loan-panel-enter">
+      <div class="single-hero-top">
+        <div class="single-hero-title-group">
+          <div
+            class="loan-type-badge"
+            [class.tone-das]="loan.productId === 'das'"
+            [class.tone-surecash]="loan.productId === 'surecash'"
+            [class.tone-collateral]="loan.productId === 'collateral'">
+            {{ productFor(loan).badge }}
+          </div>
+          <div>
+            <h1 class="single-hero-name" id="loanDetailTitle">{{ loan.name }}</h1>
+            <div class="single-hero-ref">
+              {{ loan.id }} · {{ loan.closedLabel ?? loan.disbursedLabel }} · {{ loan.statusLabel }}
+            </div>
+          </div>
+        </div>
+        <div
+          class="status-chip"
+          [class.status-active]="loan.status === 'active'"
+          [class.status-overdue]="loan.status === 'overdue'"
+          [class.status-closed]="loan.status === 'closed'">
+          <span class="dot" aria-hidden="true"></span>{{ loan.statusLabel }}
+        </div>
+      </div>
+
+      <div class="single-hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-label">Principal</div>
+          <div class="hero-stat-value">{{ formatCompactCurrency(loan.principal) }}</div>
+          <div class="hero-stat-sub">Original disbursed</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">Paid So Far</div>
+          <div class="hero-stat-value credit">+ {{ formatCompactCurrency(loan.paid) }}</div>
+          <div class="hero-stat-sub">{{ loan.paidInstallments }} of {{ loan.totalInstallments }} installments</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">Outstanding</div>
+          <div class="hero-stat-value debit">{{ formatCompactCurrency(loan.outstanding) }}</div>
+          <div class="hero-stat-sub">{{ remainingInstallments(loan) }} installments remaining</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">{{ loan.nextLabel }}</div>
+          <div class="hero-stat-value gold">{{ loan.nextDate }}</div>
+          <div class="hero-stat-sub">{{ loan.nextAmountLabel }}</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="single-grid">
+      <div>
+        <section class="detail-card" aria-labelledby="progressTitle" animate.enter="loan-panel-enter">
+          <div class="detail-head">
+            <div class="detail-title" id="progressTitle">Repayment Progress</div>
+            <span class="progress-percent">{{ loan.progress }}%</span>
+          </div>
+          <div class="progress-dates">
+            <div>
+              <div class="mini-label">Disbursed</div>
+              <div class="mini-value">{{ loan.progressStart }}</div>
+            </div>
+            <div class="right">
+              <div class="mini-label">Final Payment</div>
+              <div class="mini-value">{{ loan.progressEnd }}</div>
+            </div>
+          </div>
+          <div class="progress-bar" aria-hidden="true">
+            <div
+              class="progress-fill"
+              [class.status-overdue]="loan.status === 'overdue'"
+              [class.status-closed]="loan.status === 'closed'"
+              [style.width.%]="loan.progress"></div>
+          </div>
+          <div class="progress-caption">
+            {{ loan.paidInstallments }} of {{ loan.totalInstallments }} paid · {{ remainingInstallments(loan) }} to go
+          </div>
+        </section>
+
+        <section class="detail-card" aria-labelledby="detailsTitle">
+          <div class="detail-head">
+            <div class="detail-title" id="detailsTitle">Loan Details</div>
+            <button type="button" class="detail-link">View agreement</button>
+          </div>
+          <div class="detail-rows">
+            <div class="detail-row"><span>Product</span><strong>{{ productFor(loan).name }}</strong></div>
+            <div class="detail-row"><span>Principal Amount</span><strong>{{ formatCurrency(loan.principal) }}</strong></div>
+            <div class="detail-row"><span>Interest Rate</span><strong class="gold">{{ (productFor(loan).rate * 100).toFixed(1) }}% / month · reducing balance</strong></div>
+            <div class="detail-row"><span>Tenor</span><strong>{{ loan.totalInstallments }} months</strong></div>
+            <div class="detail-row"><span>Monthly Repayment</span><strong>{{ formatCurrency(loan.monthlyRepayment) }}</strong></div>
+            <div class="detail-row"><span>Total Repayable</span><strong>{{ formatCurrency(loan.totalRepayable) }}</strong></div>
+            <div class="detail-row"><span>Processing Fee (2%)</span><strong class="debit">- {{ formatCurrency(loan.processingFee) }} · Deducted at disbursement</strong></div>
+            <div class="detail-row"><span>Disbursement Account</span><strong>{{ loan.disbursementAccount }}</strong></div>
+            <div class="detail-row"><span>Repayment Method</span><strong>{{ loan.repaymentMethod }}</strong></div>
+          </div>
+        </section>
+
+        <section class="detail-card" aria-labelledby="scheduleTitle">
+          <div class="detail-head">
+            <div class="detail-title" id="scheduleTitle">Repayment Schedule</div>
+            <span class="schedule-meta">{{ loan.totalInstallments }} installments · {{ formatCurrency(loan.monthlyRepayment) }} each</span>
+          </div>
+
+          @for (item of loan.schedule; track item.installment) {
+            <div class="schedule-item">
+              <div
+                class="schedule-date"
+                [class.status-paid]="item.status === 'paid'"
+                [class.status-overdue]="item.status === 'overdue'"
+                [class.status-next]="item.status === 'next'">
+                <div class="d">{{ item.day }}</div>
+                <div class="m">{{ item.month }}</div>
+              </div>
+              <div class="schedule-body">
+                <div class="schedule-title">
+                  {{ item.title }}
+                  <span
+                    class="schedule-chip"
+                    [class.status-paid]="item.status === 'paid'"
+                    [class.status-overdue]="item.status === 'overdue'"
+                    [class.status-next]="item.status === 'next'"
+                    [class.status-pending]="item.status === 'pending'">
+                    {{ item.status }}
+                  </span>
+                </div>
+                <div class="schedule-sub">{{ item.sub }}</div>
+              </div>
+              <div class="schedule-amount-group">
+                <div
+                  class="schedule-amount"
+                  [class.credit]="item.status === 'paid'"
+                  [class.debit]="item.status === 'overdue'">
+                  {{ item.status === 'paid' ? '-' : '' }} {{ formatCurrency(item.amount) }}
+                </div>
+                @if (item.split) {
+                  <div class="schedule-split">{{ item.split }}</div>
+                }
+                @if (item.fee) {
+                  <div class="schedule-fee">Late fee {{ formatCurrency(item.fee) }}</div>
+                }
+              </div>
+            </div>
+          }
+        </section>
+      </div>
+
+      <aside>
+        <section class="detail-card" aria-labelledby="actionsTitle">
+          <div class="detail-head"><div class="detail-title" id="actionsTitle">Actions</div></div>
+          <div class="actions-col">
+            <button type="button" class="action-item primary">
+              <span class="action-icon red" aria-hidden="true">₦</span>
+              <span class="action-body">
+                <span class="action-label">Make Payment</span>
+                <span class="action-desc">Pay an installment or partial amount</span>
+              </span>
+              <span class="action-chev" aria-hidden="true">›</span>
+            </button>
+            <button type="button" class="action-item">
+              <span class="action-icon green" aria-hidden="true">✓</span>
+              <span class="action-body">
+                <span class="action-label">Early Settlement</span>
+                <span class="action-desc">Quote to close this loan today</span>
+              </span>
+              <span class="action-chev" aria-hidden="true">›</span>
+            </button>
+            <button type="button" class="action-item">
+              <span class="action-icon blue" aria-hidden="true">↓</span>
+              <span class="action-body">
+                <span class="action-label">Download Statement</span>
+                <span class="action-desc">PDF · stamped &amp; signed</span>
+              </span>
+              <span class="action-chev" aria-hidden="true">›</span>
+            </button>
+            <button type="button" class="action-item">
+              <span class="action-icon gold" aria-hidden="true">#</span>
+              <span class="action-body">
+                <span class="action-label">View Agreement</span>
+                <span class="action-desc">Signed loan agreement</span>
+              </span>
+              <span class="action-chev" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </section>
+
+        <section
+          class="standing-card"
+          [class.status-overdue]="loan.status === 'overdue'"
+          [class.status-closed]="loan.status === 'closed'">
+          <strong>{{ loan.standingTitle }}</strong>
+          {{ loan.standingText }}
+        </section>
+      </aside>
+    </div>
+  }
+</div>

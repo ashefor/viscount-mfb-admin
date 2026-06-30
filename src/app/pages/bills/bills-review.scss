@@ -1,0 +1,148 @@
+.review-hero {
+  text-align: center;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 26px;
+}
+
+.review-eyebrow {
+  font-family: var(--ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.review-amount {
+  font-family: var(--ui);
+  font-size: 52px;
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-amount .currency {
+  color: var(--ink-dim);
+  margin-right: 3px;
+  font-size: 28px;
+  vertical-align: 10px;
+}
+
+.review-amount .kobo {
+  font-size: 30px;
+  color: var(--ink-dim);
+}
+
+.review-sub {
+  font-family: var(--body);
+  font-size: 13.5px;
+  color: var(--ink-dim);
+  font-style: italic;
+  margin-top: 10px;
+}
+
+.flow-row {
+  display: grid;
+  grid-template-columns: 1fr 60px 1fr;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.flow-node {
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.flow-node-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--ui);
+  font-weight: 700;
+  margin: 0 auto 10px;
+}
+
+.flow-node-avatar.src {
+  background: linear-gradient(135deg, var(--red), var(--gold));
+}
+
+.flow-node-label,
+.summary-hero-label {
+  font-family: var(--ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.flow-arrow {
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+}
+
+.detail-section {
+  padding-top: 18px;
+  border-top: 1px solid var(--line-2);
+}
+
+.detail-section + .detail-section {
+  margin-top: 18px;
+}
+
+.detail-section-label {
+  margin-bottom: 14px;
+}
+
+.detail-rows {
+  display: grid;
+  gap: 12px;
+}
+
+.detail-row-label,
+.summary-row-label {
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-dim);
+}
+
+.detail-row-value,
+.summary-row-value {
+  font-family: var(--body);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--white);
+  text-align: right;
+}
+
+.gold {
+  color: var(--gold);
+}
+
+.free {
+  color: var(--green-soft);
+}
+
+@media (max-width: 640px) {
+  .flow-row {
+    grid-template-columns: 1fr;
+  }
+
+  .flow-arrow {
+    transform: rotate(90deg);
+  }
+
+  .review-amount {
+    font-size: 40px;
+  }
+}

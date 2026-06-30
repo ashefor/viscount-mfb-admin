@@ -1,0 +1,27 @@
+<ol class="stepper-bar" aria-label="Bill payment progress">
+  @for (step of steps(); track step.id; let last = $last) {
+    <li
+      class="step-node"
+      [class.active]="isActive(step.id)"
+      [class.complete]="isComplete(step.id)"
+      [attr.aria-current]="isActive(step.id) ? 'step' : null">
+      <span class="step-num" aria-hidden="true">
+        @if (isComplete(step.id)) {
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        } @else {
+          {{ step.id }}
+        }
+      </span>
+      <span class="step-meta">
+        <span class="n">Step {{ step.id }}</span>
+        <span class="l">{{ step.label }}</span>
+      </span>
+    </li>
+    @if (!last) {
+      <li class="step-line" aria-hidden="true"></li>
+    }
+  }
+</ol>

@@ -1,0 +1,712 @@
+<div class="content" [formGroup]="form">
+  <div class="page-head">
+    <div class="page-head-left">
+      <vmb-page-eyebrow label="Bill Payments" />
+      <h1 class="page-title">Pay a <em>bill</em></h1>
+      <p class="page-sub">
+        Electricity, airtime, data, cable TV, water, and more. Everything you pay for, in one
+        place with zero fees on most bill categories.
+      </p>
+    </div>
+  </div>
+
+  <vmb-bills-stepper [activeStep]="activeStep()" />
+
+  <div class="bill-grid">
+    <div class="bill-main">
+      @if (activeStep() === 1) {
+        <section #stepPanel class="step-panel" tabindex="-1" aria-labelledby="categoryTitle">
+          <div class="recent-bills">
+            <div class="recent-head">
+              <div class="recent-label">Recently Paid</div>
+              <button type="button" class="recent-link">Manage</button>
+            </div>
+
+            <div class="recent-row" role="list" aria-label="Recently paid bills">
+              @for (recent of recentBills; track recent.id) {
+                <button
+                  type="button"
+                  class="recent-chip"
+                  role="listitem"
+                  (click)="selectRecentBill(recent)">
+                  <span
+                    class="recent-chip-icon"
+                    [style.background]="categoryMeta(recent.categoryId).avatarColor"
+                    [style.color]="categoryMeta(recent.categoryId).avatarFg"
+                    aria-hidden="true">
+                    @switch (recent.categoryId) {
+                      @case ('electricity') {
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                        </svg>
+                      }
+                      @case ('tv') {
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                          <line x1="8" y1="21" x2="16" y2="21" />
+                          <line x1="12" y1="17" x2="12" y2="21" />
+                        </svg>
+                      }
+                      @case ('airtime') {
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                      }
+                      @default {
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+                          <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+                          <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+                          <line x1="12" y1="20" x2="12.01" y2="20" />
+                        </svg>
+                      }
+                    }
+                  </span>
+                  <span class="recent-chip-body">
+                    <span class="recent-chip-name">{{ recent.name }}</span>
+                    <span class="recent-chip-sub">{{ recent.sub }}</span>
+                  </span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" id="categoryTitle">Choose a Category</div>
+
+            <div class="category-grid" role="list">
+              @for (category of categories; track category.id) {
+                <button
+                  type="button"
+                  class="category-card"
+                  [class]="category.tone"
+                  [class.active]="categoryIsSelected(category.id)"
+                  [disabled]="!category.enabled"
+                  [attr.aria-pressed]="categoryIsSelected(category.id)"
+                  (click)="category.enabled && selectCategory(category.id)">
+                  <span class="category-icon" [class]="category.tone" aria-hidden="true">
+                    @switch (category.id) {
+                      @case ('electricity') {
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                        </svg>
+                      }
+                      @case ('airtime') {
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                      }
+                      @case ('data') {
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+                          <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+                          <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+                          <line x1="12" y1="20" x2="12.01" y2="20" />
+                        </svg>
+                      }
+                      @case ('tv') {
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                          <line x1="8" y1="21" x2="16" y2="21" />
+                          <line x1="12" y1="17" x2="12" y2="21" />
+                        </svg>
+                      }
+                      @case ('betting') {
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <polygon points="10 8 16 12 10 16 10 8" />
+                        </svg>
+                      }
+                      @case ('water') {
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                        </svg>
+                      }
+                      @case ('gov') {
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path d="M3 21h18" />
+                          <path d="M5 21V10l7-5 7 5v11" />
+                          <path d="M9 21v-6h6v6" />
+                        </svg>
+                      }
+                      @default {
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="1" />
+                          <circle cx="12" cy="5" r="1" />
+                          <circle cx="12" cy="19" r="1" />
+                        </svg>
+                      }
+                    }
+                  </span>
+                  <span class="category-name">{{ category.name }}</span>
+                  <span class="category-sub">{{ category.summary }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        </section>
+      }
+
+      @if (activeStep() === 2) {
+        <section #stepPanel class="step-panel" tabindex="-1" aria-labelledby="billerTitle">
+          <div class="card">
+            <div class="card-title" id="billerTitle">
+              @if (selectedCategory()) {
+                Choose a {{ selectedCategory()!.name }} Biller
+              } @else {
+                Choose a Biller
+              }
+            </div>
+
+            <div class="biller-list" role="list" aria-label="Available billers">
+              @for (biller of availableBillers(); track biller.id) {
+                <button
+                  type="button"
+                  class="biller-card"
+                  [class.active]="billerId() === biller.id"
+                  [attr.aria-pressed]="billerId() === biller.id"
+                  (click)="selectBiller(biller.id)">
+                  <span
+                    class="biller-logo"
+                    [style.background]="biller.color"
+                    [style.color]="biller.fg"
+                    aria-hidden="true">
+                    {{ billerInitials(biller.name) }}
+                  </span>
+                  <span class="biller-body">
+                    <span class="biller-name">{{ biller.name }}</span>
+                    <span class="biller-sub">{{ biller.sub }}</span>
+                  </span>
+                </button>
+              }
+            </div>
+
+            @if (requiresPackage()) {
+              <div class="field">
+                <div class="field-label">
+                  <span>{{ packageLabel() }}</span>
+                </div>
+                <div class="package-list" role="list" aria-label="Available packages">
+                  @for (pkg of availablePackages(); track pkg.id) {
+                    <button
+                      type="button"
+                      class="package-card"
+                      [class.active]="packageId() === pkg.id"
+                      [attr.aria-pressed]="packageId() === pkg.id"
+                      (click)="selectPackage(pkg)">
+                      <span class="package-radio" aria-hidden="true"></span>
+                      <span class="package-body">
+                        <span class="package-name">{{ pkg.name }}</span>
+                        <span class="package-sub">{{ pkg.sub }}</span>
+                      </span>
+                      @if (pkg.amount === null) {
+                        <span class="package-amount open">Open</span>
+                      } @else {
+                        <span class="package-amount">
+                          <span class="currency">₦</span>{{ pkg.amount.toLocaleString('en-NG') }}
+                        </span>
+                      }
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (showCustomerField()) {
+              @if (customerField(); as field) {
+                <div class="field">
+                  <label class="field-label" for="customerReference">
+                    <span>{{ field.label }}</span>
+                    <span class="field-hint">We'll verify against the biller</span>
+                  </label>
+                  <div class="input-wrap">
+                    <input
+                      id="customerReference"
+                      type="text"
+                      class="input mono"
+                      formControlName="customerReference"
+                      [placeholder]="field.placeholder"
+                      autocomplete="off"
+                      [class.valid]="verificationState() === 'verified'"
+                      [attr.aria-invalid]="verificationState() === 'idle' ? null : false"
+                      (input)="onCustomerReferenceInput($event)" />
+                    <span
+                      class="input-validate-icon"
+                      [class.shown]="verificationState() === 'verified'"
+                      [class.loading]="verificationState() === 'loading'"
+                      aria-hidden="true">
+                      @if (verificationState() === 'loading') {
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                        </svg>
+                      } @else {
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      }
+                    </span>
+                  </div>
+
+                  @if (verificationState() === 'verified' && customerCanShowVerifiedBanner()) {
+                    <div class="verified-banner" role="status">
+                      <div class="verified-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      </div>
+                      <div class="verified-body">
+                        <div class="verified-title">Verified</div>
+                        <div class="verified-value">{{ verifiedCustomer()?.name }}</div>
+                        <div class="verified-meta">{{ verifiedCustomer()?.meta }}</div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            }
+
+            @if (verificationState() === 'verified') {
+              <div class="field">
+                <vmb-amount-input
+                  label="Amount"
+                  labelHint="Min ₦100"
+                  variant="dark"
+                  formControlName="amount"
+                  [locked]="amountLocked()"
+                  [presets]="amountPresets()" />
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="sourceAccount">
+                  <span>Source Account</span>
+                  <span class="field-hint">Account to be debited</span>
+                </label>
+                <select class="select" id="sourceAccount" formControlName="sourceAccount">
+                  @for (account of sourceAccounts; track account.id) {
+                    <option [value]="account.id">
+                      {{ account.name }} · {{ account.accountNumber }} · Balance {{ formatCurrency(account.balance) }}
+                    </option>
+                  }
+                </select>
+              </div>
+            }
+
+            <div class="actions-row">
+              <app-button
+                label="Back"
+                theme="neutral"
+                variant="dark"
+                fill="outline"
+                [showIcon]="true"
+                iconPosition="before"
+                (clicked)="goBack()">
+                <svg icon width="13" height="13" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <line x1="19" y1="12" x2="5" y2="12" />
+                  <polyline points="12 19 5 12 12 5" />
+                </svg>
+              </app-button>
+              <app-button
+                class="btn-grow"
+                label="Review Payment"
+                theme="secondary"
+                variant="dark"
+                fill="block"
+                [isNavigation]="true"
+                [disabled]="!detailsValid()"
+                (clicked)="goToReview()" />
+            </div>
+          </div>
+        </section>
+      }
+
+      @if (activeStep() === 3) {
+        <section #stepPanel class="step-panel" tabindex="-1" aria-labelledby="reviewTitle">
+          <div class="card">
+            <div class="card-title" id="reviewTitle">Review Payment</div>
+
+            <div class="review-hero">
+              <div class="review-eyebrow">Amount to Pay</div>
+              <div class="review-amount">
+                <span class="currency">₦</span>{{ reviewAmountParts().main }}<span class="kobo">.{{ reviewAmountParts().kobo }}</span>
+              </div>
+              <div class="review-sub">
+                {{ selectedCategory()?.name }} · {{ selectedBiller()?.name }}
+              </div>
+            </div>
+
+            <div class="flow-row" aria-label="Payment direction">
+              <div class="flow-node">
+                <div class="flow-node-avatar src" aria-hidden="true">OP</div>
+                <div class="flow-node-label">From</div>
+                <div class="flow-node-name">{{ selectedSourceAccount().name }}</div>
+                <div class="flow-node-detail">{{ selectedSourceAccount().accountNumber }}</div>
+              </div>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </div>
+
+              <div class="flow-node">
+                <div
+                  class="flow-node-avatar"
+                  [style.background]="selectedBiller()?.color"
+                  [style.color]="selectedBiller()?.fg"
+                  aria-hidden="true">
+                  {{ billerInitials(selectedBiller()?.name ?? '') }}
+                </div>
+                <div class="flow-node-label">To</div>
+                <div class="flow-node-name">{{ selectedBiller()?.name }}</div>
+                <div class="flow-node-detail">{{ customerReference() }}</div>
+              </div>
+            </div>
+
+            <div class="detail-section">
+              <div class="detail-section-label">Bill Details</div>
+              <div class="detail-rows">
+                <div class="detail-row">
+                  <span class="detail-row-label">Category</span>
+                  <span class="detail-row-value">{{ selectedCategory()?.name }}</span>
+                </div>
+                @if (selectedPackage()) {
+                  <div class="detail-row">
+                    <span class="detail-row-label">Package</span>
+                    <span class="detail-row-value">{{ selectedPackage()?.name }}</span>
+                  </div>
+                }
+                <div class="detail-row">
+                  <span class="detail-row-label">{{ customerField()?.label }}</span>
+                  <span class="detail-row-value mono">{{ customerReference() }}</span>
+                </div>
+                @if (verifiedCustomer()) {
+                  <div class="detail-row">
+                    <span class="detail-row-label">Account Name</span>
+                    <span class="detail-row-value">{{ verifiedCustomer()?.name }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="detail-section">
+              <div class="detail-section-label">Charges</div>
+              <div class="detail-rows">
+                <div class="detail-row">
+                  <span class="detail-row-label">Amount</span>
+                  <span class="detail-row-value mono gold">{{ formatCurrency(amount()) }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-row-label">Fee</span>
+                  <span class="detail-row-value free">FREE</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-row-label">VAT</span>
+                  <span class="detail-row-value free">FREE</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="actions-row">
+              <app-button
+                label="Edit Details"
+                theme="neutral"
+                variant="dark"
+                fill="outline"
+                [showIcon]="true"
+                iconPosition="before"
+                (clicked)="goBack()">
+                <svg icon width="13" height="13" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <line x1="19" y1="12" x2="5" y2="12" />
+                  <polyline points="12 19 5 12 12 5" />
+                </svg>
+              </app-button>
+              <app-button
+                class="btn-grow"
+                label="Continue to Authorise"
+                theme="secondary"
+                variant="dark"
+                fill="block"
+                [isNavigation]="true"
+                (clicked)="continueToAuthorise()" />
+            </div>
+          </div>
+        </section>
+      }
+
+      @if (activeStep() === 4) {
+        <section #stepPanel class="step-panel" tabindex="-1" aria-labelledby="authoriseTitle">
+          <div class="card">
+            <div class="otp-intro">
+              <div class="otp-shield" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <polyline points="9 12 11 14 15 10" />
+                </svg>
+              </div>
+              <h2 class="otp-heading" id="authoriseTitle">Authorise <em>payment</em></h2>
+              <p class="otp-sub">
+                Open <strong>Google Authenticator</strong>, <strong>Microsoft Authenticator</strong>,
+                or <strong>Authy</strong> and enter the 6-digit code shown for Viscount.
+              </p>
+            </div>
+
+            <div class="totp-timer">
+              <div class="timer-ring" [style.background]="timerBackground()" aria-hidden="true">
+                <span class="timer-value">{{ timerSeconds() }}</span>
+              </div>
+              <div class="timer-text">
+                Codes refresh every <strong>30 seconds</strong>. If yours has expired, wait for a fresh one.
+              </div>
+            </div>
+
+            <div class="otp-code-field">
+              <vmb-otp-input
+                label="6-Digit Authenticator Code"
+                variant="dark"
+                size="lg"
+                ariaLabel="6-digit authenticator code"
+                formControlName="otpCode"
+                [error]="otpHasError()"
+                (complete)="onOtpComplete($event)" />
+            </div>
+
+            @if (otpHasError()) {
+              <div class="error-banner" role="alert">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <div class="error-banner-text">
+                  <strong>Code didn't match</strong>
+                  That code doesn't match what we generated. Wait for a fresh code in your authenticator and try again.
+                </div>
+              </div>
+            }
+
+            <div class="actions-row">
+              <app-button
+                label="Back"
+                theme="neutral"
+                variant="dark"
+                fill="outline"
+                [showIcon]="true"
+                iconPosition="before"
+                (clicked)="goBack()">
+                <svg icon width="13" height="13" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <line x1="19" y1="12" x2="5" y2="12" />
+                  <polyline points="12 19 5 12 12 5" />
+                </svg>
+              </app-button>
+              <app-button
+                class="btn-grow"
+                label="Pay Now"
+                theme="secondary"
+                variant="dark"
+                fill="block"
+                [loading]="isPaying()"
+                [disabled]="otpCode().length !== 6"
+                [isNavigation]="true"
+                (clicked)="pay()" />
+            </div>
+          </div>
+        </section>
+      }
+
+      @if (activeStep() === 'success' && successData(); as success) {
+        <section #stepPanel class="step-panel" tabindex="-1" aria-labelledby="successTitle">
+          <div class="card success-card">
+            <div class="success-icon" aria-hidden="true">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <div class="success-eyebrow">Payment Successful</div>
+            <h2 class="success-title" id="successTitle">
+              {{ success.titleLead }} <em>{{ success.titleEmphasis }}</em>
+            </h2>
+            <div class="success-amount">
+              <span class="currency">₦</span>{{ amountParts(success.amount).main }}.{{ amountParts(success.amount).kobo }}
+            </div>
+            <p class="success-text">{{ success.text }}</p>
+            <div class="success-ref">{{ success.reference }}</div>
+
+            @if (success.token; as token) {
+              <div class="token-card">
+                <div class="token-label">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                  Recharge Token
+                </div>
+                <div class="token-value">{{ token.value }}</div>
+                <div class="token-meta">
+                  <div class="token-meta-item">Units<strong>{{ token.units }}</strong></div>
+                  <div class="token-meta-item">Amount<strong>{{ token.amount }}</strong></div>
+                </div>
+                <div class="token-copy">
+                  <app-button
+                    [label]="tokenCopied() ? 'Copied' : 'Copy Token'"
+                    theme="gold"
+                    variant="dark"
+                    fill="block"
+                    size="small"
+                    [showIcon]="true"
+                    iconPosition="before"
+                    (clicked)="copyToken()">
+                    <svg icon width="12" height="12" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+                      stroke-linejoin="round" aria-hidden="true">
+                      @if (tokenCopied()) {
+                        <polyline points="20 6 9 17 4 12" />
+                      } @else {
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      }
+                    </svg>
+                  </app-button>
+                </div>
+              </div>
+            }
+
+            <div class="success-actions">
+              <app-button
+                label="Download Receipt"
+                theme="neutral"
+                variant="dark"
+                fill="outline"
+                [showIcon]="true"
+                iconPosition="before"
+                (clicked)="downloadReceipt()">
+                <svg icon width="13" height="13" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+              </app-button>
+              <app-button
+                label="Pay Another"
+                theme="secondary"
+                variant="dark"
+                fill="block"
+                [isNavigation]="true"
+                (clicked)="resetFlow()" />
+            </div>
+          </div>
+        </section>
+      }
+    </div>
+
+    <aside class="summary-rail" aria-label="Payment summary">
+      <div class="summary-card">
+        <div class="summary-title">Payment Summary</div>
+        <div class="summary-rows">
+          <div class="summary-row">
+            <span class="summary-row-label">Category</span>
+            <span class="summary-row-value" [class.placeholder]="!selectedCategory()">
+              {{ selectedCategory()?.name || 'Not selected' }}
+            </span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row-label">Biller</span>
+            <span class="summary-row-value" [class.placeholder]="!selectedBiller()">
+              {{ selectedBiller()?.name || '—' }}
+            </span>
+          </div>
+          @if (selectedPackage()) {
+            <div class="summary-row">
+              <span class="summary-row-label">Package</span>
+              <span class="summary-row-value">{{ selectedPackage()?.name }}</span>
+            </div>
+          }
+          <div class="summary-row">
+            <span class="summary-row-label">Reference</span>
+            <span class="summary-row-value mono" [class.placeholder]="!customerReference()">
+              {{ customerReference() || '—' }}
+            </span>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-row">
+            <span class="summary-row-label">Fee</span>
+            <span class="summary-row-value free">FREE</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row-label">VAT</span>
+            <span class="summary-row-value free">FREE</span>
+          </div>
+        </div>
+        <div class="summary-hero">
+          <div>
+            <div class="summary-hero-label">Total</div>
+            <div class="summary-hero-sub">Amount to pay</div>
+          </div>
+          <div class="summary-hero-value" [class.placeholder]="amount() <= 0">
+            @if (amount() > 0) {
+              <span class="currency">₦</span>{{ amountParts(amount()).main }}.{{ amountParts(amount()).kobo }}
+            } @else {
+              —
+            }
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="toast" [class.shown]="toastVisible()" role="status" aria-live="polite">
+  <div class="toast-icon" aria-hidden="true">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  </div>
+  <div class="toast-text">{{ toastMessage() }}</div>
+</div>

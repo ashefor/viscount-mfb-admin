@@ -1,0 +1,197 @@
+<div class="content">
+  <div class="page-head">
+    <div class="page-head-left">
+      <vmb-page-eyebrow label="Batch Processing" />
+      <h1 class="page-title">Bulk <em>transfers</em></h1>
+      <p class="page-sub">
+        Upload an Excel or CSV file to process many transfers in a single batch — perfect for payroll,
+        vendor settlements, or scheduled disbursements. Mix internal and external transfers in the same file.
+      </p>
+    </div>
+    <div class="page-actions">
+      <app-button
+        label="View History"
+        theme="neutral"
+        variant="dark"
+        fill="outline"
+        size="medium"
+        showIcon
+        iconPosition="before"
+        (clicked)="history()">
+        <svg icon width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/>
+        </svg>
+      </app-button>
+      <app-button
+        label="Create Bulk Transfer"
+        theme="secondary"
+        variant="dark"
+        fill="block"
+        size="medium"
+        showIcon
+        iconPosition="before"
+        (clicked)="createBatch()">
+        <svg icon width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </app-button>
+    </div>
+  </div>
+
+  <section class="summary-strip" aria-label="Bulk transfer summary">
+    <div class="summary-cell">
+      <div class="summary-label">Total Batches</div>
+      <div class="summary-value">14 <span class="small">all-time</span></div>
+      <div class="summary-meta">4 this week · 12 this month</div>
+    </div>
+    <div class="summary-cell">
+      <div class="summary-label">Active Right Now</div>
+      <div class="summary-value"><span class="accent-blue">5</span> <span class="small">in flight</span></div>
+      <div class="summary-meta">1 new · 2 awaiting approval · 2 processing</div>
+    </div>
+    <div class="summary-cell">
+      <div class="summary-label">Volume This Month</div>
+      <div class="summary-value"><span class="currency">₦</span>18.4M <span class="small">disbursed</span></div>
+      <div class="summary-meta">Across 312 individual transfers</div>
+    </div>
+  </section>
+
+  <ng-template #allLabel><span class="dot"></span>All <span class="count">{{ counts().all }}</span></ng-template>
+  <ng-template #newLabel><span class="dot"></span>New <span class="count">{{ counts().new }}</span></ng-template>
+  <ng-template #pendingApprovalLabel><span class="dot"></span>Pending Approval <span class="count">{{ counts().pendingApproval }}</span></ng-template>
+  <ng-template #pendingLabel><span class="dot"></span>Pending <span class="count">{{ counts().pending }}</span></ng-template>
+  <ng-template #completeLabel><span class="dot"></span>Complete <span class="count">{{ counts().complete }}</span></ng-template>
+  <ng-template #cancelledLabel><span class="dot"></span>Cancelled <span class="count">{{ counts().cancelled }}</span></ng-template>
+  <ng-template #errorsLabel><span class="dot"></span>Errors <span class="count">{{ counts().errors }}</span></ng-template>
+
+  <vmb-tabs
+    styleClass="status-tabs"
+    [activeTabId]="status()"
+    (activeTabIdChange)="setStatus($event)">
+    <vmb-tab id="all" [label]="allLabel" />
+    <vmb-tab id="new" [label]="newLabel" />
+    <vmb-tab id="pending-approval" [label]="pendingApprovalLabel" />
+    <vmb-tab id="pending" [label]="pendingLabel" />
+    <vmb-tab id="complete" [label]="completeLabel" />
+    <vmb-tab id="cancelled" [label]="cancelledLabel" />
+    <vmb-tab id="errors" [label]="errorsLabel" />
+  </vmb-tabs>
+
+  <section class="filter-row" aria-label="Bulk transfer filters">
+    <label class="search-wrap">
+      <span class="sr-only">Search batches</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input
+        type="search"
+        class="search-input"
+        placeholder="Search by batch ID, name, or initiator…"
+        [value]="search()"
+        (input)="onSearch($event)" />
+    </label>
+
+    <label>
+      <span class="sr-only">Sort batches</span>
+      <select class="sort-select" [value]="sort()" (change)="onSort($event)">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="amount-desc">Highest amount</option>
+        <option value="amount-asc">Lowest amount</option>
+      </select>
+    </label>
+  </section>
+
+  <div class="queue-count" aria-live="polite">
+    Showing <strong>{{ visibleBatches().length }}</strong> of <strong>{{ batches.length }}</strong> batches
+  </div>
+
+  <section class="batch-list" aria-label="Bulk transfer batches">
+    @for (batch of visibleBatches(); track batch.id) {
+      <button
+        type="button"
+        class="batch-card"
+        [attr.data-status]="batch.status"
+        (click)="showBatch(batch)">
+        <span class="batch-card-head">
+          <span class="batch-id-block">
+            <span class="batch-id-row">
+              <span class="batch-id">{{ batch.id }}</span>
+              <span class="source-tag" [class.xlsx]="batch.source === 'xlsx'" [class.csv]="batch.source === 'csv'">{{ batch.source }}</span>
+            </span>
+            <span class="batch-name">{{ batch.name }}</span>
+            <span class="batch-meta">
+              <span class="initiator">Created by {{ batch.createdBy }}</span>
+              <span class="dot" aria-hidden="true">·</span>
+              <span>{{ batch.createdLabel }}</span>
+              <span class="dot" aria-hidden="true">·</span>
+              <span>{{ batch.sourceAccount }}</span>
+            </span>
+          </span>
+
+          <span class="batch-totals">
+            <span class="batch-amount"><span class="currency">₦</span>{{ formatAmountMajor(batch.amount) }}<span class="kobo">.00</span></span>
+            <span class="batch-count-line">{{ batch.countLine }}</span>
+          </span>
+        </span>
+
+        <span class="batch-status-row">
+          <span class="batch-status-left">
+            <span class="status-pill" [class.new]="batch.status === 'new'" [class.pending-approval]="batch.status === 'pending-approval'" [class.pending]="batch.status === 'pending'" [class.complete]="batch.status === 'complete'" [class.cancelled]="batch.status === 'cancelled'" [class.errors]="batch.status === 'errors'">
+              <span class="pill-dot" aria-hidden="true"></span>
+              {{ statusLabel(batch.status) }}
+            </span>
+
+            <span class="batch-breakdown">
+              <span class="breakdown-bar">
+                @if (batch.status === 'new') {
+                  <span class="seg-new"></span>
+                } @else if (batch.status === 'pending-approval') {
+                  <span class="seg-awaiting"></span>
+                } @else if (batch.status === 'cancelled') {
+                  <span class="seg-cancelled"></span>
+                } @else {
+                  <span class="seg-success" [style.width.%]="batch.successPercent"></span>
+                  @if (batch.pendingPercent > 0) {
+                    <span class="seg-pending" [style.width.%]="batch.pendingPercent"></span>
+                  }
+                  @if (batch.errorPercent > 0) {
+                    <span class="seg-error" [style.width.%]="batch.errorPercent"></span>
+                  }
+                }
+              </span>
+              <span class="breakdown-legend">
+                @for (item of legendItems(batch); track item.text) {
+                  <span class="legend-item" [class.success]="item.kind === 'success'" [class.pending]="item.kind === 'pending'" [class.awaiting]="item.kind === 'awaiting'" [class.error]="item.kind === 'error'" [class.cancelled]="item.kind === 'cancelled'" [class.draft]="item.kind === 'draft'">
+                    <span class="dot" aria-hidden="true"></span>{{ item.text }}
+                  </span>
+                }
+              </span>
+            </span>
+          </span>
+
+          <span class="batch-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </span>
+      </button>
+    } @empty {
+      <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div class="empty-title">No batches <em>found</em></div>
+        <p class="empty-text">No batches match this filter or search. Try a different status, or create a new batch.</p>
+      </div>
+    }
+  </section>
+
+  @if (toast()) {
+    <div class="toast" role="status" aria-live="polite" animate.enter="toast-enter" animate.leave="toast-leave">
+      <span class="toast-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </span>
+      <span>{{ toast() }}</span>
+    </div>
+  }
+</div>

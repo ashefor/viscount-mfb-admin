@@ -7,10 +7,15 @@
   [class.theme-secondary]="theme() === 'secondary'"
   [class.theme-gold]="theme() === 'gold'"
   [class.theme-white]="theme() === 'white'"
+  [class.theme-neutral]="theme() === 'neutral'"
+  [class.variant-light]="variant() === 'light'"
+  [class.variant-dark]="variant() === 'dark'"
   [class.btn-sm]="size() === 'small'"
   [class.btn-lg]="size() === 'large'"
   [type]="type()"
-  [disabled]="disabled() || loading()"
+  [disabled]="isInactive()"
+  [attr.aria-disabled]="isInactive() ? 'true' : null"
+  [attr.aria-busy]="loading() ? 'true' : null"
   (click)="onClick()">
 
   @if (loading()) {

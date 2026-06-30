@@ -54,8 +54,8 @@
         </div>
 
         <div class="success-actions">
-          <app-button label="Create Another" theme="primary" fill="outline" size="medium" (clicked)="resetAndCreateAnother()" />
-          <app-button label="Back to Users" theme="secondary" fill="block" size="medium" (clicked)="goBack()" />
+          <app-button label="Create Another" theme="primary" variant="dark" fill="outline" size="medium" (clicked)="resetAndCreateAnother()" />
+          <app-button label="Back to Users" theme="secondary" variant="dark" fill="block" size="medium" (clicked)="goBack()" />
         </div>
       </div>
     </div>
@@ -133,6 +133,7 @@
           <app-button
             label="Cancel"
             theme="primary"
+            variant="dark"
             fill="outline"
             size="medium"
             [isNavigation]="true"
@@ -141,6 +142,7 @@
           <app-button
             label="Create User"
             theme="secondary"
+            variant="dark"
             fill="block"
             size="medium"
             [disabled]="!isFormValid()"

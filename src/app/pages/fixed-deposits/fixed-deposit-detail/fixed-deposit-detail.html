@@ -1,0 +1,32 @@
+<div class="content">
+  @if (deposit(); as fd) {
+    <div class="page-head">
+      <div class="page-head-left">
+        <vmb-page-eyebrow label="Deposit Detail" />
+        <h1 class="page-title">{{ fd.name }} <em>deposit</em></h1>
+        <p class="page-sub">{{ fd.id }} · {{ fd.status }} · {{ fd.source }}</p>
+      </div>
+      <div class="page-actions">
+        <app-button label="Back" theme="neutral" variant="dark" fill="outline" size="medium" routerLink="/fixed-deposits" />
+      </div>
+    </div>
+
+    <section class="hero">
+      <span>{{ fd.status }}</span>
+      <strong>{{ formatCurrency(fd.principal) }}</strong>
+      <p>Expected net interest {{ formatCurrency(fd.netInterest) }} at {{ fd.rate }}% p.a.</p>
+    </section>
+
+    <section class="detail-card">
+      <h2>Deposit information</h2>
+      <dl>
+        <div><dt>Reference</dt><dd>{{ fd.id }}</dd></div>
+        <div><dt>Principal</dt><dd>{{ formatCurrency(fd.principal) }}</dd></div>
+        <div><dt>Start date</dt><dd>{{ fd.startDate }}</dd></div>
+        <div><dt>Maturity date</dt><dd>{{ fd.maturityDate }}</dd></div>
+        <div><dt>Payout method</dt><dd>{{ fd.method }}</dd></div>
+        <div><dt>Source account</dt><dd>{{ fd.source }}</dd></div>
+      </dl>
+    </section>
+  }
+</div>

@@ -1,0 +1,132 @@
+:host {
+  display: block;
+  animation: fadeIn 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.content {
+  padding: 28px 32px 40px;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.bill-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 24px;
+  align-items: start;
+}
+
+.bill-main {
+  min-width: 0;
+}
+
+.step-panel {
+  animation: slideIn 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.step-panel:focus {
+  outline: none;
+}
+
+.step-panel:focus-visible {
+  outline: 2px solid rgba(237, 28, 36, 0.55);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.recent-head,
+.summary-row,
+.detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.recent-head {
+  margin-bottom: 14px;
+}
+
+.recent-label,
+.detail-section-label,
+.summary-title,
+.token-label {
+  font-family: var(--ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.recent-label::before,
+.detail-section-label::before,
+.summary-title::before,
+.token-label::before {
+  content: '';
+  width: 16px;
+  height: 1px;
+  background: currentColor;
+}
+
+.recent-chip:focus-visible,
+.biller-card:focus-visible,
+.package-card:focus-visible,
+.category-card:focus-visible,
+.input:focus,
+.select:focus {
+  outline: none;
+  border-color: rgba(237, 28, 36, 0.5);
+  box-shadow: 0 0 0 3px rgba(237, 28, 36, 0.1);
+}
+
+.recent-chip-body,
+.biller-body,
+.package-body {
+  display: grid;
+  min-width: 0;
+}
+
+.recent-chip-name,
+.biller-name,
+.package-name,
+.flow-node-name {
+  font-family: var(--body);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--white);
+}
+
+.recent-chip-sub,
+.biller-sub,
+.package-sub,
+.flow-node-detail,
+.verified-meta,
+.summary-hero-sub {
+  font-family: var(--ui);
+  font-size: 11px;
+  color: var(--ink-faint);
+  margin-top: 3px;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 1180px) {
+  .bill-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .content {
+    padding: 20px 18px 40px;
+  }
+}

@@ -1,66 +1,85 @@
 <vmb-modal
   eyebrow="Account Upgrade"
   eyebrowColor="var(--gold)"
-  title="Unlock your <em>full</em> potential"
+  title="Unlock"
+  titleEmphasis="more from your banking"
   (closeRequested)="close()">
 
   <div class="upgrade-summary-card">
-    <div class="usc-label">Current Balance</div>
-    <div class="usc-balance">₦1,284,650<span>.42</span></div>
-    <div class="usc-limits">
-      <div class="usc-limit">
-        <span class="usc-limit-label">Daily Limit</span>
-        <span class="usc-limit-val">₦2,000,000</span>
-      </div>
-      <div class="usc-limit-sep"></div>
-      <div class="usc-limit">
-        <span class="usc-limit-label">Per Transaction</span>
-        <span class="usc-limit-val">₦1,000,000</span>
-      </div>
+    <div class="upgrade-stat">
+      <div class="label">Current Tier</div>
+      <div class="value tier-value">Tier 3</div>
+      <div class="sub">Main — Savings · 5112 600 042</div>
+    </div>
+    <div class="upgrade-stat">
+      <div class="label">Ledger Balance</div>
+      <div class="value"><span class="currency">₦</span>1,284,650<span class="kobo">.42</span></div>
+      <div class="sub">Available including overdraft ₦200,000</div>
     </div>
   </div>
 
-  @for (tier of tiers; track tier.id) {
-    <div class="tier-card" [class.current]="tier.status === 'current'" [class.recommended]="tier.status === 'recommended'" [class.available]="tier.status === 'available'">
-      <div class="tier-head">
-        <div>
-          <div class="tier-name">{{ tier.name }}</div>
-          <div class="tier-limits">
-            <span>Daily: {{ tier.dailyLimit }}</span>
-            <span class="sep">·</span>
-            <span>Single: {{ tier.singleLimit }}</span>
+  <div class="upgrade-tier-list">
+    @for (tier of tiers; track tier.id) {
+      <div
+        class="tier-card"
+        [class.current]="tier.status === 'current'"
+        [class.recommended]="tier.status === 'recommended'"
+        [class.available]="tier.status === 'available'">
+        <div class="tier-card-head">
+          <div class="tier-card-name">
+            {{ tier.title }} <em>{{ tier.titleAccent }}</em>
+            @if (tier.titleSuffix) {
+              {{ tier.titleSuffix }}
+            }
           </div>
+          @if (tier.statusLabel) {
+            <span
+              class="tier-card-status"
+              [class.current]="tier.status === 'current'"
+              [class.next]="tier.status === 'recommended'">
+              {{ tier.statusLabel }}
+            </span>
+          }
         </div>
-        @if (tier.status === 'current') {
-          <span class="tier-badge current">Active</span>
-        } @else if (tier.status === 'recommended') {
-          <span class="tier-badge recommended">Recommended</span>
-        }
-      </div>
 
-      <div class="tier-benefits">
-        @for (benefit of tier.benefits; track benefit) {
-          <div class="tier-benefit">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        <div class="tier-card-sub">{{ tier.summary }}</div>
+
+        <div class="tier-limits">
+          @for (limit of tier.limits; track limit.label) {
+            <div>
+              <div class="tier-limit-label">{{ limit.label }}</div>
+              <div class="tier-limit-value">{{ limit.value }}</div>
+            </div>
+          }
+        </div>
+
+        <div class="tier-benefits">
+          @for (benefit of tier.benefits; track benefit) {
+            <div class="tier-benefit">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              {{ benefit }}
+            </div>
+          }
+        </div>
+
+        @if (tier.actionLabel) {
+          <button
+            class="tier-card-action"
+            [class.secondary]="tier.secondaryAction"
+            type="button"
+            (click)="requestUpgrade(tier)">
+            {{ tier.actionLabel }}
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
             </svg>
-            {{ benefit }}
-          </div>
+          </button>
         }
       </div>
-
-      @if (tier.status !== 'current') {
-        <button class="tier-upgrade-btn" type="button" (click)="requestUpgrade(tier)">
-          Upgrade to {{ tier.name }}
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="5" y1="12" x2="19" y2="12"/>
-            <polyline points="12 5 19 12 12 19"/>
-          </svg>
-        </button>
-      }
-    </div>
-  }
-
+    }
+  </div>
 </vmb-modal>

@@ -1,131 +1,175 @@
 .upgrade-summary-card {
-  padding: 20px;
-  background: rgba(212, 168, 67, 0.08);
-  border: 1px solid rgba(212, 168, 67, 0.3);
+  margin: 20px 24px 0;
+  padding: 18px 20px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--line);
   border-radius: 12px;
-  margin-bottom: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
 }
 
-.usc-label {
+.upgrade-stat .label {
   font-family: var(--ui);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 4px;
-}
-
-.usc-balance {
-  font-family: var(--serif);
-  font-size: 28px;
-  font-weight: 400;
-  color: var(--white);
-  font-variant-numeric: tabular-nums;
-
-  span {
-    font-size: 18px;
-    color: var(--ink-dim);
-  }
-}
-
-.usc-limits {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.usc-limit {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.usc-limit-label {
-  font-family: var(--ui);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--ink-faint);
+  margin-bottom: 8px;
 }
 
-.usc-limit-val {
+.upgrade-stat .value {
   font-family: var(--ui);
-  font-size: 13px;
+  font-size: 22px;
   font-weight: 700;
-  color: var(--gold-soft);
+  color: var(--white);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
 }
 
-.usc-limit-sep {
-  width: 1px;
-  height: 28px;
-  background: rgba(212, 168, 67, 0.2);
+.upgrade-stat .value.tier-value {
+  color: var(--gold);
 }
 
-/* Tier cards */
-.tier-card {
-  padding: 18px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--line);
-  border-radius: 12px;
+.upgrade-stat .value .currency {
+  font-size: 13px;
+  color: var(--ink-dim);
+  margin-right: 2px;
+  vertical-align: 2px;
+}
+
+.upgrade-stat .value .kobo {
+  font-size: 14px;
+  color: var(--ink-dim);
+}
+
+.upgrade-stat .sub {
+  font-family: var(--ui);
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  margin-top: 5px;
+  letter-spacing: 0.02em;
+}
+
+.upgrade-tier-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding: 20px 24px 24px;
+}
+
+.tier-card {
+  position: relative;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.25s;
 }
 
 .tier-card.current {
-  background: rgba(255, 255, 255, 0.02);
-  opacity: 0.7;
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.tier-card.available {
+  cursor: pointer;
+}
+
+.tier-card.available:hover {
+  background: rgba(212, 168, 67, 0.06);
+  border-color: rgba(212, 168, 67, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 30px -10px rgba(212, 168, 67, 0.25);
 }
 
 .tier-card.recommended {
-  background: rgba(212, 168, 67, 0.06);
-  border-color: rgba(212, 168, 67, 0.4);
-  box-shadow: 0 0 20px -6px rgba(212, 168, 67, 0.15);
+  border-color: rgba(212, 168, 67, 0.45);
+  background: linear-gradient(135deg, rgba(212, 168, 67, 0.06), rgba(212, 168, 67, 0.015));
 }
 
-.tier-head {
+.tier-card-head {
   display: flex;
-  justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
 }
 
-.tier-name {
-  font-family: var(--ui);
-  font-size: 15px;
-  font-weight: 700;
+.tier-card-name {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 400;
   color: var(--white);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
 }
 
-.tier-limits {
-  font-family: var(--ui);
-  font-size: 11px;
-  color: var(--ink-faint);
-  letter-spacing: 0.04em;
-  margin-top: 3px;
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+.tier-card-name em {
+  font-style: italic;
+  color: var(--gold);
 }
 
-.sep { color: var(--line); }
-
-.tier-badge {
+.tier-card-status {
   font-family: var(--ui);
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 3px;
-  flex-shrink: 0;
+  padding: 4px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
-.tier-badge.current { background: rgba(255, 255, 255, 0.08); color: var(--ink-dim); }
-.tier-badge.recommended { background: var(--gold); color: var(--navy-deep); }
+.tier-card-status.current {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ink-dim);
+  border: 1px solid var(--line);
+}
+
+.tier-card-status.next {
+  background: var(--gold);
+  color: var(--navy-deep);
+}
+
+.tier-card-sub {
+  font-family: var(--body);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+  margin-bottom: 14px;
+}
+
+.tier-limits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border-radius: 10px;
+}
+
+.tier-limit-label {
+  font-family: var(--ui);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 4px;
+}
+
+.tier-limit-value {
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
 
 .tier-benefits {
   display: flex;
@@ -135,55 +179,69 @@
 
 .tier-benefit {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 9px;
   font-family: var(--body);
-  font-size: 13px;
+  font-size: 12.8px;
+  line-height: 1.35;
   color: var(--ink-dim);
-
-  svg { flex-shrink: 0; }
 }
 
-.tier-card.recommended .tier-benefit svg { color: var(--gold); }
-.tier-card.current .tier-benefit svg { color: var(--ink-faint); }
-.tier-card.available .tier-benefit svg { color: var(--green); }
+.tier-benefit svg {
+  flex-shrink: 0;
+  color: var(--green);
+  margin-top: 1px;
+}
 
-.tier-upgrade-btn {
-  display: flex;
+.tier-card.recommended .tier-benefit svg {
+  color: var(--gold);
+}
+
+.tier-card.current .tier-benefit svg {
+  color: var(--ink-faint);
+}
+
+.tier-card-action {
+  width: 100%;
+  margin-top: 16px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 11px 16px;
   border-radius: 8px;
+  border: none;
+  background: var(--gold);
+  color: var(--navy-deep);
   font-family: var(--ui);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
   cursor: pointer;
   transition: all 0.2s;
-  border: none;
-  width: 100%;
 }
 
-.tier-card.recommended .tier-upgrade-btn {
-  background: var(--gold);
-  color: var(--navy-deep);
-}
-
-.tier-card.recommended .tier-upgrade-btn:hover {
+.tier-card-action:hover {
   background: var(--gold-soft);
-  box-shadow: 0 8px 20px -6px rgba(212, 168, 67, 0.4);
   transform: translateY(-1px);
+  box-shadow: 0 8px 20px -6px rgba(212, 168, 67, 0.4);
 }
 
-.tier-card.available .tier-upgrade-btn {
+.tier-card-action.secondary {
   background: rgba(255, 255, 255, 0.05);
   color: var(--white);
   border: 1px solid var(--line);
 }
 
-.tier-card.available .tier-upgrade-btn:hover {
+.tier-card-action.secondary:hover {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  .upgrade-summary-card,
+  .tier-limits {
+    grid-template-columns: 1fr;
+  }
 }

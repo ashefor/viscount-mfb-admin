@@ -1,0 +1,106 @@
+<div class="content">
+  <div class="page-head">
+    <div class="page-head-left">
+      <vmb-page-eyebrow label="Developers" />
+      <h1 class="page-title">Build with <em>Viscount</em></h1>
+      <p class="page-sub">Manage API credentials, webhook endpoints, and integration logs.</p>
+    </div>
+  </div>
+
+  <vmb-tabs defaultActiveTabId="keys" (tabClicked)="setTab($event.tab.id)">
+    <vmb-tab id="keys" label="API Keys" />
+    <vmb-tab id="webhooks" label="Webhooks" />
+    <vmb-tab id="wh-history" label="Webhook History" />
+    <vmb-tab id="req-history" label="Request History" />
+  </vmb-tabs>
+
+  @if (tab() === 'keys') {
+    <section class="panel" animate.enter="panel-enter">
+      <div class="env-toggle" role="radiogroup" aria-label="Environment">
+        <button type="button" role="radio" [attr.aria-checked]="environment() === 'live'" [class.active]="environment() === 'live'" (click)="setEnvironment('live')">Live</button>
+        <button type="button" role="radio" [attr.aria-checked]="environment() === 'sandbox'" [class.active]="environment() === 'sandbox'" (click)="setEnvironment('sandbox')">Sandbox</button>
+      </div>
+      <div class="key-row">
+        <span>Client ID</span>
+        <code>{{ currentKeys().clientId }}</code>
+        <button type="button" (click)="copy(currentKeys().clientId)">Copy</button>
+      </div>
+      <div class="key-row">
+        <span>Secret Key</span>
+        <code>{{ displayedSecret() }}</code>
+        <button type="button" (click)="toggleSecret()">{{ secretRevealed() ? 'Hide' : 'Reveal' }}</button>
+        <button type="button" (click)="rotateSecret()">Rotate</button>
+      </div>
+    </section>
+  } @else if (tab() === 'webhooks') {
+    <section class="panel" animate.enter="panel-enter">
+      <div class="section-head">
+        <h2>Webhook endpoints</h2>
+        <app-button label="Add Webhook" theme="secondary" variant="dark" fill="block" size="medium" (clicked)="openWebhookDialog()" />
+      </div>
+      <div class="webhook-list">
+        @for (webhook of webhooks(); track webhook.id) {
+          <article class="webhook-card">
+            <div>
+              <strong>{{ webhook.url }}</strong>
+              <span>{{ webhook.events.join(', ') }}</span>
+            </div>
+            <span class="status" [class.paused]="webhook.status === 'paused'">{{ webhook.status }}</span>
+            <button type="button" (click)="removeWebhook(webhook.id)">Remove</button>
+          </article>
+        }
+      </div>
+    </section>
+  } @else {
+    <section class="panel" animate.enter="panel-enter">
+      <h2>{{ tab() === 'req-history' ? 'API request history' : 'Webhook delivery history' }}</h2>
+      <div class="log-list">
+        @for (log of visibleLogs(); track log.id) {
+          <button type="button" class="log-row" (click)="openLog(log)">
+            <span><strong>{{ log.title }}</strong><small>{{ log.id }} · {{ log.detail }}</small></span>
+            <span class="status" [class.failed]="log.status === 'failed'">{{ log.status }}</span>
+            <span>{{ log.time }}</span>
+          </button>
+        }
+      </div>
+    </section>
+  }
+
+  @if (webhookDialogOpen()) {
+    <div class="backdrop" (click)="closeOverlays()" animate.enter="fade-enter" animate.leave="fade-leave"></div>
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="webhookTitle" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" [formGroup]="webhookForm">
+      <header>
+        <h2 id="webhookTitle">Add webhook</h2>
+        <button type="button" class="icon-button" (click)="closeOverlays()" aria-label="Close webhook dialog">×</button>
+      </header>
+      <label><span>Endpoint URL</span><input type="url" formControlName="url" placeholder="https://example.com/webhooks/viscount" /></label>
+      <fieldset>
+        <legend>Events</legend>
+        <label><input type="checkbox" formControlName="accountCredits" /> Account credits</label>
+        <label><input type="checkbox" formControlName="transfers" /> Transfer completed</label>
+        <label><input type="checkbox" formControlName="billPayments" /> Bill payment</label>
+      </fieldset>
+      <footer>
+        <app-button label="Cancel" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="closeOverlays()" />
+        <app-button label="Save Webhook" theme="secondary" variant="dark" fill="block" size="medium" [disabled]="!canSaveWebhook()" (clicked)="saveWebhook()" />
+      </footer>
+    </section>
+  }
+
+  @if (selectedLog(); as log) {
+    <div class="backdrop" (click)="closeOverlays()" animate.enter="fade-enter" animate.leave="fade-leave"></div>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="logTitle" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+      <button type="button" class="icon-button" (click)="closeOverlays()" aria-label="Close log drawer">×</button>
+      <span>{{ log.type }}</span>
+      <h2 id="logTitle">{{ log.title }}</h2>
+      <dl>
+        <div><dt>ID</dt><dd>{{ log.id }}</dd></div>
+        <div><dt>Status</dt><dd>{{ log.status }}</dd></div>
+        <div><dt>Detail</dt><dd>{{ log.detail }}</dd></div>
+        <div><dt>Time</dt><dd>{{ log.time }}</dd></div>
+      </dl>
+    </aside>
+  }
+
+  @if (toast()) { <div class="toast" role="status" aria-live="polite">{{ toast() }}</div> }
+</div>

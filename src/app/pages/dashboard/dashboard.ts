@@ -31,7 +31,7 @@ export class Dashboard {
   }
 
   protected openAccountSwitch(): void {
-    this.modalService.open(SwitchAccountModal);
+    this.modalService.open(SwitchAccountModal, undefined, { maxWidth: '540px' });
   }
 
   protected openUpgrade(): void {

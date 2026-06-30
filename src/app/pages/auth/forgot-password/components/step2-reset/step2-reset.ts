@@ -69,9 +69,6 @@ export class Step2ResetComponent implements OnInit, OnDestroy {
     return `· ${m}:${s}`;
   });
 
-  protected readonly tokenCellStyle =
-    'font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--navy); caret-color: var(--red); text-transform: uppercase;';
-
   private resendInterval: ReturnType<typeof setInterval> | null = null;
 
   private readonly authStore = inject(AuthStore);

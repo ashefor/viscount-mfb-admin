@@ -1,0 +1,327 @@
+.loans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.loan-card,
+.product-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  color: inherit;
+  text-decoration: none;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+
+.loan-card { display: block; }
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+}
+
+.loan-card:hover,
+.product-card:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(237, 28, 36, 0.3);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+}
+
+.loan-card:focus-visible,
+.product-card:focus-visible {
+  outline: 2px solid rgba(237, 28, 36, 0.55);
+  outline-offset: 3px;
+}
+
+.loan-card.status-overdue {
+  border-color: rgba(237, 28, 36, 0.35);
+  background: rgba(237, 28, 36, 0.03);
+}
+
+.loan-card.status-closed { opacity: 0.75; }
+
+.card-top,
+.card-footer,
+.product-spec {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-top { margin-bottom: 14px; }
+
+.loan-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  background: rgba(237, 28, 36, 0.12);
+  border: 1px solid rgba(237, 28, 36, 0.25);
+  border-radius: 6px;
+  font-family: var(--ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--red-soft);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.loan-type-badge.tone-surecash {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.25);
+  color: #93c5fd;
+}
+
+.loan-type-badge.tone-collateral {
+  background: rgba(212, 168, 67, 0.12);
+  border-color: rgba(212, 168, 67, 0.25);
+  color: var(--gold);
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.status-chip .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+}
+
+.status-chip.status-active .dot {
+  background: var(--green);
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.5);
+}
+
+.status-chip.status-overdue .dot {
+  background: var(--red);
+  box-shadow: 0 0 6px rgba(237, 28, 36, 0.6);
+}
+
+.card-name {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--white);
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.card-ref,
+.progress-meta {
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-faint);
+  letter-spacing: 0.04em;
+}
+
+.card-ref {
+  margin-bottom: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-amounts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.card-amount-item .value,
+.card-footer-amount {
+  font-family: var(--ui);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+  margin-top: 6px;
+}
+
+.card-amount-item.paid .value { color: var(--green-soft); }
+
+.card-amount-item.outstanding .value,
+.loan-card.status-overdue .card-footer-amount,
+.loan-card.status-overdue .date {
+  color: var(--red-soft);
+}
+
+.loan-card.status-closed .card-footer-amount,
+.loan-card.status-closed .date {
+  color: var(--green-soft);
+}
+
+.progress-wrap { margin-bottom: 14px; }
+
+.progress-bar {
+  height: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-soft), var(--green));
+  border-radius: 999px;
+}
+
+.loan-card.status-overdue .progress-fill {
+  background: linear-gradient(90deg, var(--red-soft), var(--red));
+}
+
+.loan-card.status-closed .progress-fill {
+  background: linear-gradient(90deg, var(--ink-faint), rgba(255, 255, 255, 0.3));
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.progress-meta strong { color: var(--white); }
+
+.date {
+  font-family: var(--ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.product-section {
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.product-section-head { margin-bottom: 22px; }
+
+.product-section h2 {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--white);
+  letter-spacing: -0.015em;
+  margin: 10px 0 0;
+}
+
+.product-section h2 em,
+.product-name em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.product-card:hover { border-color: rgba(212, 168, 67, 0.35); }
+
+.product-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+  background: rgba(237, 28, 36, 0.12);
+  color: var(--red-soft);
+}
+
+.product-card.tone-surecash .product-icon {
+  background: rgba(59, 130, 246, 0.12);
+  color: #93c5fd;
+}
+
+.product-card.tone-collateral .product-icon {
+  background: rgba(212, 168, 67, 0.12);
+  color: var(--gold);
+}
+
+.product-name {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--white);
+  margin-bottom: 6px;
+}
+
+.product-desc {
+  font-family: var(--body);
+  font-size: 12.5px;
+  color: var(--ink-dim);
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+
+.product-specs {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.product-spec {
+  font-family: var(--ui);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.product-spec .k { color: var(--ink-faint); }
+.product-spec .v { color: var(--white); font-weight: 700; }
+
+.empty-state {
+  grid-column: 1 / -1;
+  padding: 44px 20px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+}
+
+.empty-title {
+  font-family: var(--serif);
+  font-size: 22px;
+  color: var(--white);
+}
+
+.empty-sub {
+  color: var(--ink-dim);
+  margin: 6px 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loan-card,
+  .product-card {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .loans-grid,
+  .card-amounts {
+    grid-template-columns: 1fr;
+  }
+}

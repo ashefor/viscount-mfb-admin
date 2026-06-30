@@ -1,0 +1,501 @@
+<div class="content" [formGroup]="form">
+  <div class="top-back">
+    <app-button
+      label="Back to Loans"
+      theme="neutral"
+      variant="dark"
+      fill="outline"
+      size="small"
+      [showIcon]="true"
+      iconPosition="before"
+      (clicked)="backToLoans()">
+      <svg icon width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12" />
+        <polyline points="12 19 5 12 12 5" />
+      </svg>
+    </app-button>
+  </div>
+
+  <div class="page-head">
+    <div class="page-head-left">
+      <vmb-page-eyebrow label="New Application" />
+      <h1 class="page-title">Apply for a <em>loan</em></h1>
+      <p class="page-sub">
+        Five steps. Complete your application and our credit committee will review within 48-72 hours.
+      </p>
+    </div>
+  </div>
+
+  <vmb-loan-application-stepper [activeStep]="activeStep()" />
+
+  <div class="apply-grid">
+    <div class="apply-main">
+      @if (activeStep() === 1) {
+        <section class="step-panel" aria-labelledby="productTitle" animate.enter="loan-panel-enter" animate.leave="loan-panel-leave">
+          <div class="card">
+            <div class="card-title" id="productTitle">Choose a Product</div>
+            <p class="card-sub">
+              Select the loan product that best fits your needs. Each has different requirements and rates.
+            </p>
+
+            <div class="product-grid compact" role="radiogroup" aria-label="Loan product">
+              @for (product of loanProducts; track product.id) {
+                <button
+                  type="button"
+                  class="product-card"
+                  role="radio"
+                  [class.active]="productIsSelected(product.id)"
+                  [class.tone-das]="product.id === 'das'"
+                  [class.tone-surecash]="product.id === 'surecash'"
+                  [class.tone-collateral]="product.id === 'collateral'"
+                  [attr.aria-checked]="productIsSelected(product.id)"
+                  (click)="selectProduct(product.id)">
+                  <span class="product-icon" aria-hidden="true">
+                    @switch (product.id) {
+                      @case ('das') {
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <rect x="2" y="7" width="20" height="14" rx="2" />
+                          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                        </svg>
+                      }
+                      @case ('surecash') {
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="3 17 9 11 13 15 21 7" />
+                          <polyline points="14 7 21 7 21 14" />
+                        </svg>
+                      }
+                      @default {
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 2l10 5v5c0 5.5-3.8 10.7-10 12-6.2-1.3-10-6.5-10-12V7l10-5z" />
+                        </svg>
+                      }
+                    }
+                  </span>
+                  <span class="product-name">{{ product.title }} <em>{{ product.emphasis }}</em></span>
+                  <span class="product-desc">{{ product.shortDescription }}</span>
+                  <span class="product-specs">
+                    @for (spec of product.specs.slice(0, 2); track spec.label) {
+                      <span class="product-spec">
+                        <span class="k">{{ spec.label }}</span>
+                        <span class="v">{{ spec.value }}</span>
+                      </span>
+                    }
+                  </span>
+                </button>
+              }
+            </div>
+
+            <div class="actions-row">
+              <app-button
+                label="Cancel"
+                theme="neutral"
+                variant="dark"
+                fill="outline"
+                size="medium"
+                (clicked)="backToLoans()" />
+              <app-button
+                label="Continue"
+                theme="secondary"
+                variant="dark"
+                fill="block"
+                size="medium"
+                [isNavigation]="true"
+                (clicked)="goToStep(2)" />
+            </div>
+          </div>
+        </section>
+      }
+
+      @if (activeStep() === 2) {
+        <section class="step-panel" aria-labelledby="amountTitle" animate.enter="loan-panel-enter" animate.leave="loan-panel-leave">
+          <div class="card">
+            <div class="card-title" id="amountTitle">Loan Amount &amp; Tenor</div>
+
+            <div class="field">
+              <vmb-amount-input
+                label="Loan Amount"
+                [labelHint]="amountHint()"
+                currency="₦"
+                variant="dark"
+                formControlName="amount" />
+              <div class="slider-wrap">
+                <input
+                  class="slider"
+                  type="range"
+                  [min]="selectedProduct().minAmount"
+                  [max]="selectedProduct().maxAmount"
+                  step="10000"
+                  [value]="amount()"
+                  [attr.aria-label]="'Loan amount slider'"
+                  [attr.aria-valuetext]="formatCurrency(amount())"
+                  (input)="onAmountSliderInput($event)" />
+              </div>
+              <div class="amount-range">
+                <span>{{ formatCompactCurrency(selectedProduct().minAmount) }}</span>
+                <span>{{ formatCompactCurrency(selectedProduct().maxAmount) }}</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span>Tenor (Months)</span>
+                <span class="field-hint">Repayment period</span>
+              </div>
+              <div class="tenor-tabs" role="radiogroup" aria-label="Loan tenor">
+                @for (months of loanTenors; track months) {
+                  <button
+                    type="button"
+                    class="tenor-tab"
+                    role="radio"
+                    [class.active]="tenorIsSelected(months)"
+                    [attr.aria-checked]="tenorIsSelected(months)"
+                    (click)="selectTenor(months)">
+                    <span class="tenor-label">{{ months }}</span>
+                    <span class="tenor-sub">Months</span>
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="disburseAccount">
+                <span>Disbursement Account</span>
+                <span class="field-hint">Where should we send the funds?</span>
+              </label>
+              <select class="select" id="disburseAccount" formControlName="disburseAccount">
+                @for (account of loanAccounts; track account.id) {
+                  <option [value]="account.id">{{ account.label }}</option>
+                }
+              </select>
+            </div>
+
+            @if (showAffordability()) {
+              <div class="affordability" aria-live="polite" animate.enter="loan-panel-enter">
+                <div class="affordability-top">
+                  <span class="affordability-label">Estimated Monthly Repayment</span>
+                  <span class="affordability-rate">{{ (selectedProduct().rate * 100).toFixed(1) }}% / month · reducing balance</span>
+                </div>
+                <div class="affordability-main">
+                  {{ formatCurrency(monthlyPayment()) }}<span class="period"> / month</span>
+                </div>
+                <p class="affordability-note">{{ selectedProduct().note }}</p>
+                <div class="affordability-grid">
+                  <div class="afford-stat">
+                    <div class="label">Total Repayable</div>
+                    <div class="value">{{ formatCurrency(totalRepayable()) }}</div>
+                  </div>
+                  <div class="afford-stat">
+                    <div class="label">Total Interest</div>
+                    <div class="value gold">+ {{ formatCurrency(totalInterest()) }}</div>
+                  </div>
+                  <div class="afford-stat">
+                    <div class="label">Processing Fee</div>
+                    <div class="value">{{ formatCurrency(processingFee()) }}</div>
+                  </div>
+                </div>
+              </div>
+            }
+
+            <div class="actions-row">
+              <app-button label="Back" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="goToStep(1)" />
+              <app-button label="Continue" theme="secondary" variant="dark" fill="block" size="medium" [isNavigation]="true" (clicked)="goToStep(3)" />
+            </div>
+          </div>
+        </section>
+      }
+
+      @if (activeStep() === 3) {
+        <section class="step-panel" aria-labelledby="purposeTitle" animate.enter="loan-panel-enter" animate.leave="loan-panel-leave">
+          <div class="card">
+            <div class="card-title" id="purposeTitle">Loan Purpose</div>
+
+            <div class="field">
+              <label class="field-label" for="loanPurpose"><span>Primary Purpose</span></label>
+              <select class="select" id="loanPurpose" formControlName="purpose">
+                <option value="">Select purpose...</option>
+                @for (purpose of loanPurposes; track purpose) {
+                  <option [value]="purpose">{{ purpose }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="purposeDetail">
+                <span>Purpose Details</span>
+                <span class="field-hint">{{ purposeCount() }} / 500</span>
+              </label>
+              <textarea
+                id="purposeDetail"
+                class="textarea"
+                formControlName="purposeDetail"
+                maxlength="500"
+                placeholder="Briefly describe how you will use the loan. The more specific you are, the faster our review."></textarea>
+            </div>
+
+            <div class="field-row">
+              <vmb-amount-input
+                label="Monthly Income"
+                currency="₦"
+                placeholder="850,000"
+                variant="dark"
+                formControlName="monthlyIncome" />
+
+              <div class="field">
+                <label class="field-label" for="employment"><span>Employment Status</span></label>
+                <select class="select" id="employment" formControlName="employment">
+                  <option value="">Select...</option>
+                  @for (employment of employmentOptions; track employment) {
+                    <option [value]="employment">{{ employment }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <app-input
+                label="Employer / Business Name"
+                placeholder="e.g. Aderemi Olatubora & Co"
+                variant="dark"
+                formControlName="employer" />
+            </div>
+
+            <div class="actions-row">
+              <app-button label="Back" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="goToStep(2)" />
+              <app-button label="Continue" theme="secondary" variant="dark" fill="block" size="medium" [isNavigation]="true" (clicked)="goToStep(4)" />
+            </div>
+          </div>
+        </section>
+      }
+
+      @if (activeStep() === 4) {
+        <section class="step-panel" aria-labelledby="documentsTitle" animate.enter="loan-panel-enter" animate.leave="loan-panel-leave">
+          <div class="card">
+            <div class="card-title" id="documentsTitle">Supporting Documents</div>
+            <p class="card-sub">Upload clear photos or PDF scans. Files should be under 5MB each.</p>
+
+            <div class="upload-list" formGroupName="documents">
+              @for (document of loanDocuments; track document.id) {
+                <button
+                  type="button"
+                  class="upload-item"
+                  [class.uploaded]="documentUploaded(document.id)"
+                  [attr.aria-pressed]="documentUploaded(document.id)"
+                  (click)="uploadDocument(document)">
+                  <span class="upload-icon" aria-hidden="true">
+                    @if (documentUploaded(document.id)) {
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    } @else {
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                      </svg>
+                    }
+                  </span>
+                  <span class="upload-body">
+                    <span class="upload-name">
+                      {{ document.name }}
+                      @if (document.required) {
+                        <span class="upload-required">Required</span>
+                      }
+                    </span>
+                    <span class="upload-sub">{{ documentSub(document) }}</span>
+                  </span>
+                  <span class="upload-action">{{ documentUploaded(document.id) ? 'Replace' : 'Upload' }}</span>
+                </button>
+              }
+            </div>
+
+            <div class="actions-row">
+              <app-button label="Back" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="goToStep(3)" />
+              <app-button label="Continue to Review" theme="secondary" variant="dark" fill="block" size="medium" [isNavigation]="true" (clicked)="goToStep(5)" />
+            </div>
+          </div>
+        </section>
+      }
+
+      @if (activeStep() === 5) {
+        <section class="step-panel" aria-labelledby="reviewTitle" animate.enter="loan-panel-enter" animate.leave="loan-panel-leave">
+          <div class="card">
+            <div class="card-title" id="reviewTitle">Review Your Application</div>
+
+            <div class="review-sections">
+              <div class="review-section">
+                <div class="group-label">Loan</div>
+                <div class="review-rows">
+                  <div class="review-row"><span>Product</span><strong>{{ selectedProduct().name }}</strong></div>
+                  <div class="review-row"><span>Amount</span><strong class="gold">{{ formatCurrency(amount()) }}</strong></div>
+                  <div class="review-row"><span>Tenor</span><strong>{{ tenor() }} months</strong></div>
+                  <div class="review-row"><span>Monthly Repayment</span><strong>{{ formatCurrency(monthlyPayment()) }}</strong></div>
+                  <div class="review-row"><span>Disbursement Account</span><strong>{{ selectedDisbursementAccount().label }}</strong></div>
+                </div>
+              </div>
+
+              <div class="review-section">
+                <div class="group-label">Purpose</div>
+                <div class="review-rows">
+                  <div class="review-row"><span>Primary Purpose</span><strong>{{ form.controls.purpose.value || 'Not specified' }}</strong></div>
+                  <div class="review-row"><span>Monthly Income</span><strong>{{ form.controls.monthlyIncome.value > 0 ? formatCompactCurrency(form.controls.monthlyIncome.value) : 'Not provided' }}</strong></div>
+                  <div class="review-row"><span>Employer</span><strong>{{ form.controls.employer.value || 'Not provided' }}</strong></div>
+                </div>
+              </div>
+
+              <div class="review-section">
+                <div class="group-label">Documents</div>
+                <div class="review-rows">
+                  <div class="review-row">
+                    <span>Valid Government ID</span>
+                    <strong [class.credit]="documentUploaded('id')">{{ documentReviewStatus('id') }}</strong>
+                  </div>
+                  <div class="review-row">
+                    <span>Last 3 Payslips</span>
+                    <strong class="credit">{{ documentReviewStatus('payslip') }}</strong>
+                  </div>
+                  <div class="review-row">
+                    <span>6-Month Bank Statement</span>
+                    <strong [class.credit]="documentUploaded('statement')">{{ documentReviewStatus('statement') }}</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="consent-list" formGroupName="consents">
+              @for (consent of loanConsents; track consent.id) {
+                <label class="consent-item" [class.checked]="consentIsChecked(consent.id)">
+                  <input type="checkbox" [formControlName]="consent.id" />
+                  <span class="consent-check" aria-hidden="true"></span>
+                  <span class="consent-text">{{ consent.text }}</span>
+                </label>
+              }
+            </div>
+
+            <div class="actions-row">
+              <app-button label="Back" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="goToStep(4)" />
+              <app-button
+                [label]="isSubmitting() ? 'Submitting...' : 'Submit Application'"
+                theme="secondary"
+                variant="dark"
+                fill="block"
+                size="medium"
+                [loading]="isSubmitting()"
+                [disabled]="!canSubmit()"
+                [showIcon]="true"
+                iconPosition="before"
+                (clicked)="submitApplication()">
+                <svg icon width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="22" y1="2" x2="11" y2="13" />
+                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+              </app-button>
+            </div>
+          </div>
+        </section>
+      }
+
+      @if (activeStep() === 'success' && successData(); as success) {
+        <section class="step-panel" aria-labelledby="successTitle" animate.enter="loan-panel-enter" animate.leave="loan-panel-leave">
+          <div class="card success-card">
+            <div class="success-icon" aria-hidden="true">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <div class="success-eyebrow">Application Received</div>
+            <h2 class="success-title" id="successTitle">We're <em>on it.</em></h2>
+            <p class="success-text">
+              Your loan application has been received and is in the review queue. You'll hear from us
+              within 48-72 hours with a decision.
+            </p>
+            <div class="success-ref">{{ success.reference }}</div>
+
+            <div class="success-timeline">
+              <div class="timeline-title">What happens next</div>
+              <div class="timeline-step done">
+                <div class="timeline-dot" aria-hidden="true">1</div>
+                <div>
+                  <div class="timeline-step-title">Application submitted</div>
+                  <div class="timeline-step-sub">{{ success.submittedAt }}</div>
+                </div>
+              </div>
+              <div class="timeline-step current">
+                <div class="timeline-dot" aria-hidden="true">2</div>
+                <div>
+                  <div class="timeline-step-title">Credit committee review</div>
+                  <div class="timeline-step-sub">In progress · 48-72 hours</div>
+                </div>
+              </div>
+              <div class="timeline-step">
+                <div class="timeline-dot" aria-hidden="true">3</div>
+                <div>
+                  <div class="timeline-step-title">Decision &amp; offer letter</div>
+                  <div class="timeline-step-sub">Email &amp; dashboard notification</div>
+                </div>
+              </div>
+              <div class="timeline-step">
+                <div class="timeline-dot" aria-hidden="true">4</div>
+                <div>
+                  <div class="timeline-step-title">Sign agreement &amp; disbursement</div>
+                  <div class="timeline-step-sub">Within 24 hours of acceptance</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="success-actions">
+              <app-button label="Back to Loans" theme="neutral" variant="dark" fill="outline" size="medium" (clicked)="backToLoans()" />
+              <app-button label="Track Application" theme="secondary" variant="dark" fill="block" size="medium" [isNavigation]="true" (clicked)="backToLoans()" />
+            </div>
+          </div>
+        </section>
+      }
+    </div>
+
+    <aside class="summary-card" aria-label="Application summary">
+      <div class="summary-title">Application Summary</div>
+      <div class="summary-rows">
+        <div class="summary-row">
+          <span>Product</span>
+          <strong>{{ selectedProduct().name }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Amount</span>
+          <strong [class.placeholder]="amount() <= 0">{{ amount() > 0 ? formatCurrency(amount()) : '—' }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Tenor</span>
+          <strong>{{ tenor() }} months</strong>
+        </div>
+        <div class="summary-row">
+          <span>Interest Rate</span>
+          <strong class="gold">{{ (selectedProduct().rate * 100).toFixed(1) }}% / month</strong>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-row">
+          <span>Monthly Repayment</span>
+          <strong [class.placeholder]="!showAffordability()">{{ showAffordability() ? formatCurrency(monthlyPayment()) : '—' }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Processing Fee (2%)</span>
+          <strong [class.placeholder]="!showAffordability()">{{ showAffordability() ? formatCurrency(processingFee()) : '—' }}</strong>
+        </div>
+      </div>
+      <div class="summary-hero">
+        <div>
+          <div class="summary-hero-label">Total Repayable</div>
+          <div class="summary-hero-sub">Principal + Total Interest</div>
+        </div>
+        <div class="summary-hero-value" [class.placeholder]="!showAffordability()">
+          {{ showAffordability() ? formatCurrency(totalRepayable()) : '—' }}
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>

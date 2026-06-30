@@ -1,65 +1,67 @@
-.field-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--ui);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--auth-ink);
-  margin-bottom: 10px;
-}
-
-.field-hint {
-  font-family: var(--ui);
-  font-size: 10px;
-  color: var(--auth-ink-faint);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  font-weight: 600;
+:host {
+  display: block;
 }
 
 .code-wrap {
-  /* display: grid;
-  grid-template-columns: repeat(6, 1fr); */
-  display: flex;
-  justify-content: center;
+  display: grid;
   gap: 10px;
 }
 
 .code-cell {
+  width: 100%;
   aspect-ratio: 1;
   max-height: 60px;
   font-family: var(--ui);
   font-size: 24px;
   font-weight: 700;
   text-align: center;
-  color: var(--auth-ink);
-  background: var(--white);
-  border: 1.5px solid rgba(26, 31, 54, 0.15);
-  border-radius: 10px;
+  color: var(--vmb-control-text);
+  background: var(--vmb-control-bg);
+  border: 1.5px solid var(--vmb-control-border);
+  border-radius: var(--vmb-control-radius);
   outline: none;
   transition: all 0.2s;
   font-variant-numeric: tabular-nums;
 }
 
 .code-cell:focus {
-  border-color: var(--navy);
-  box-shadow: 0 0 0 3px rgba(0, 0, 128, 0.1);
+  border-color: var(--vmb-control-focus-border);
+  box-shadow: var(--vmb-control-focus-shadow);
 }
 
 .code-cell.filled {
-  background: rgba(0, 0, 128, 0.04);
-  /* border-color: rgba(237, 28, 36, 0.35); */
-  border-color: var(--navy);
-  color: var(--navy);
+  background: var(--vmb-control-filled-bg);
+  border-color: var(--vmb-control-filled-border);
+  color: var(--vmb-control-filled-text);
 }
 
 .code-cell.error {
-  border-color: var(--red);
-  background: rgba(237, 28, 36, 0.06);
+  border-color: var(--vmb-control-error-border);
+  background: var(--vmb-control-error-bg);
   animation: shake 0.4s ease;
+}
+
+.code-cell:disabled {
+  background: var(--vmb-control-disabled-bg);
+  border-color: var(--vmb-control-disabled-border);
+  color: var(--vmb-control-disabled-text);
+  cursor: not-allowed;
+}
+
+.size-sm .code-wrap {
+  gap: 8px;
+}
+
+.size-sm .code-cell {
+  max-height: 48px;
+  font-size: 20px;
+  border-radius: 8px;
+}
+
+.size-lg .code-cell {
+  max-height: 66px;
+  font-size: 28px;
+  border-radius: 10px;
 }
 
 @keyframes shake {
